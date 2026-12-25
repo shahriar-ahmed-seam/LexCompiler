@@ -113,7 +113,9 @@ Deployed on December 25, 2026, with the steps above.
 | GitHub | App "LexCompiler 1305" on MRSHAKILS/finhealth-core-platform; the demo is pull request #6 |
 | Not on it | Ollama. The local-model screens say unavailable |
 
-**Reset the demo** before each showing. It archives the workspace, keeps the passwords and starts again with three approved rules:
+**To show the demo again,** nobody needs this server: retire the approved rule in the app (`docs/submission/SHOWCASE_SCRIPT.md`, "Present it again").
+
+**For a completely clean start,** reset it. It archives the workspace, keeps the passwords and starts again with three approved rules:
 
 ```bash
 ssh -i ~/.ssh/lexcompiler-aws ubuntu@35.154.120.57 docker exec deploy-lexcompiler-1 node dist-server/server/cli/seed-demo.js --fresh --demo --engineer-github MRSHAKILS
@@ -125,7 +127,9 @@ ssh -i ~/.ssh/lexcompiler-aws ubuntu@35.154.120.57 docker exec deploy-lexcompile
 ssh -i ~/.ssh/lexcompiler-aws ubuntu@35.154.120.57 'cd LexCompiler && git pull && docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.production up -d --build'
 ```
 
-**Stop and start it** to save credits. The address stays the same:
+**It stops itself** on December 26, 2026 at 11:59 PM Bangladesh time (`lexc-stop.timer` on the server). To cancel that, run `sudo systemctl disable --now lexc-stop.timer` there.
+
+**Stop and start it** by hand to save credits. The address stays the same:
 
 ```bash
 aws ec2 stop-instances --region ap-south-1 --instance-ids i-010e46db60fa7189a
