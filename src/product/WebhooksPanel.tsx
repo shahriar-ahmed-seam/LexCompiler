@@ -88,7 +88,7 @@ export function WebhooksPanel({ workspace }: { workspace: { id: string; role: Ro
       <Card title="Workspace webhook" description="LexCompiler posts signed JSON events to one endpoint, for example an n8n workflow. Deliveries are retried, and every one carries X-LexCompiler-Signature.">
         {secret && (
           <Notice tone="green" action={<CopyButton text={secret} label="Copy secret" />}>
-            Store the signing secret now — it is shown once. <Mono className="break-all">{secret}</Mono>
+            Store the signing secret now: it is shown once. <Mono className="break-all">{secret}</Mono>
           </Notice>
         )}
         <div className="mt-4 space-y-4">
@@ -102,7 +102,7 @@ export function WebhooksPanel({ workspace }: { workspace: { id: string; role: Ro
                   key={e}
                   className={cx(
                     'flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs',
-                    events.includes(e) ? 'border-indigo-500 bg-indigo-50 text-indigo-800' : 'border-zinc-200 text-zinc-600 hover:border-zinc-300'
+                    events.includes(e) ? 'border-brand-500 bg-brand-50 text-brand-800' : 'border-ink-200 text-ink-600 hover:border-ink-300'
                   )}
                 >
                   <input type="checkbox" className="sr-only" checked={events.includes(e)} onChange={() => setEvents((ev) => (ev.includes(e) ? ev.filter((x) => x !== e) : [...ev, e]))} />
@@ -130,7 +130,7 @@ export function WebhooksPanel({ workspace }: { workspace: { id: string; role: Ro
             )}
           </div>
           {wh.configured && (
-            <div className="text-xs text-zinc-500">
+            <div className="text-xs text-ink-500">
               Created {formatDate(wh.createdAt, true)} · updated {timeAgo(wh.updatedAt)}
             </div>
           )}
@@ -155,19 +155,19 @@ export function WebhooksPanel({ workspace }: { workspace: { id: string; role: Ro
             }
           >
             {deliveries.data.map((d) => (
-              <tr key={d.id} className="hover:bg-zinc-50">
+              <tr key={d.id} className="hover:bg-ink-50">
                 <Td>
                   <Mono>{d.eventType}</Mono>
                 </Td>
                 <Td>
                   <Badge tone={d.status === 'delivered' ? 'green' : d.status === 'failed' ? 'red' : 'amber'}>{d.status}</Badge>
                 </Td>
-                <Td className="text-xs text-zinc-500">{d.attempts}</Td>
-                <Td className="text-xs text-zinc-500">{d.responseStatus ?? '—'}</Td>
-                <Td className="max-w-64 truncate text-xs text-zinc-500">
+                <Td className="text-xs text-ink-500">{d.attempts}</Td>
+                <Td className="text-xs text-ink-500">{d.responseStatus ?? '—'}</Td>
+                <Td className="max-w-64 truncate text-xs text-ink-500">
                   <span title={d.error ?? ''}>{d.error ?? '—'}</span>
                 </Td>
-                <Td className="whitespace-nowrap text-right text-xs text-zinc-500">
+                <Td className="whitespace-nowrap text-right text-xs text-ink-500">
                   <span title={new Date(d.deliveredAt ?? d.createdAt).toLocaleString()}>{timeAgo(d.deliveredAt ?? d.createdAt)}</span>
                 </Td>
               </tr>
@@ -190,7 +190,7 @@ export function WebhooksPanel({ workspace }: { workspace: { id: string; role: Ro
         }
       >
         {wh.url && (
-          <div className="text-sm text-zinc-600">
+          <div className="text-sm text-ink-600">
             Endpoint <Mono className="break-all">{wh.url}</Mono>
           </div>
         )}

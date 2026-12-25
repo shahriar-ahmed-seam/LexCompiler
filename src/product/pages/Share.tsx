@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, FileCheck2, GitPullRequest, Inbox, Scale, XCircle } from 'lucide-react';
+import { CheckCircle2, FileCheck2, XCircle } from 'lucide-react';
+import { TopBar } from '../dark/TopBar';
 import { api, formatDate, timeAgo } from '../api';
-import { Badge, Card, EmptyState, ErrorNote, Mono, RuleKey, Spinner, Table, Td, Th } from '../ui';
+import { Badge, Card, Clause, EmptyState, ErrorNote, Mono, RuleKey, Spinner, Table, Td, Th } from '../ui';
 import type { PublicKey } from '../types';
 import { VerifyPanel } from './Evidence';
 
@@ -70,71 +71,50 @@ export function SharePage({ token }: { token: string }) {
     .map((r) => ({ ...r, body: scanBody(JSON.parse(r.bodyJson as string)), at: JSON.parse(r.headerJson).at as string }));
   return (
     <div className="min-h-screen">
-      <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-7 items-center justify-center rounded-lg bg-zinc-900 text-white">
-              <Scale className="size-4" aria-hidden />
-            </span>
-            <span className="font-semibold tracking-tight">LexCompiler</span>
-            <span className="text-zinc-500">/</span>
-            <span className="text-sm text-zinc-600">Shared evidence</span>
-          </div>
-          <span className="text-xs text-zinc-500">Read-only · link expires {formatDate(data.share.expiresAt)}</span>
-        </div>
-      </header>
+      <TopBar back={false}>
+        <span>Read-only evidence. This link works until {formatDate(data.share.expiresAt)}.</span>
+      </TopBar>
       <main className="mx-auto max-w-5xl space-y-6 px-6 py-8">
         <div>
-          <div className="text-sm text-zinc-500">{data.workspace.name}</div>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900">{data.share.label}</h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <div className="text-sm text-ink-500">{data.workspace.name}</div>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink-900">{data.share.label}</h1>
+          <p className="mt-1 text-sm text-ink-500">
             Records from {formatDate(data.share.periodFrom)} to {formatDate(data.share.periodTo)} · shared by {data.share.createdBy ?? 'the workspace'} on {formatDate(data.share.createdAt)}
           </p>
         </div>
 
         <Card>
           <VerifyPanel records={data.records} keys={keys} server={data.verification} />
-          <p className="mt-4 border-t border-zinc-100 pt-3 text-xs text-zinc-500">
+          <p className="mt-4 border-t border-ink-100 pt-3 text-xs text-ink-500">
             The public key comes from <Mono>{data.keysUrl}</Mono>. For an independent check, compare it with the key the company publishes on its own website.
           </p>
         </Card>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Card>
-            <div className="flex items-center gap-2 text-sm text-zinc-500"><Scale className="size-4" /> Rules</div>
-            <div className="mt-1 text-2xl font-semibold">{data.rules.length}</div>
-          </Card>
-          <Card>
-            <div className="flex items-center gap-2 text-sm text-zinc-500"><GitPullRequest className="size-4" /> Checks in the period</div>
-            <div className="mt-1 text-2xl font-semibold">{scans.length}</div>
-          </Card>
-          <Card>
-            <div className="flex items-center gap-2 text-sm text-zinc-500"><Inbox className="size-4" /> Exceptions</div>
-            <div className="mt-1 text-2xl font-semibold">{data.exceptions.length}</div>
-          </Card>
-        </div>
+        <p className="text-base text-ink-700">
+          {data.rules.length} rules, {scans.length} checks in the period, {data.exceptions.length} exceptions.
+        </p>
 
         <Card title="Rules and who approved them" padded={false}>
           {data.rules.length === 0 ? (
             <EmptyState title="No rules" />
           ) : (
-            <ul className="divide-y divide-zinc-100">
+            <ul className="divide-y divide-ink-100">
               {data.rules.map((r) => (
                 <li key={r.key} className="px-5 py-4">
                   <div className="flex items-center gap-2">
                     <RuleKey>{r.key}</RuleKey>
-                    <span className="font-medium text-zinc-900">{r.title}</span>
+                    <span className="font-medium text-ink-900">{r.title}</span>
                     {r.retiredAt && <Badge>Retired {formatDate(r.retiredAt)}</Badge>}
                   </div>
                   {r.versions.map((v) => (
-                    <div key={v.version} className="mt-3 grid gap-3 rounded-lg border border-zinc-100 bg-zinc-50/50 p-3 md:grid-cols-2">
+                    <div key={v.version} className="mt-3 grid gap-x-10 gap-y-3 md:grid-cols-2">
                       <div className="text-sm">
-                        <div className="text-xs text-zinc-500">
+                        <div className="text-xs text-ink-500">
                           v{v.version} · {v.status === 'approved' ? `approved by ${v.decidedBy ?? 'Legal'} on ${formatDate(v.decidedAt, true)}` : v.status}
                         </div>
-                        <p className="mt-1 text-zinc-800">{v.requires}</p>
+                        <p className="mt-1 text-ink-800">{v.requires}</p>
                       </div>
-                      <blockquote className="border-l-2 border-zinc-200 pl-3 text-xs leading-relaxed text-zinc-600">{v.sourceText}</blockquote>
+                      <Clause text={v.sourceText} className="text-base" />
                     </div>
                   ))}
                 </li>
@@ -152,14 +132,14 @@ export function SharePage({ token }: { token: string }) {
                 <tr key={s.seq}>
                   <Td>{s.body.conclusion === 'failure' ? <span className="flex items-center gap-1.5 text-rose-700"><XCircle className="size-4" /> Failed</span> : <span className="flex items-center gap-1.5 text-emerald-700"><CheckCircle2 className="size-4" /> {s.body.pr ? 'Passed' : 'Reported'}</span>}</Td>
                   <Td>
-                    <div className="text-zinc-900">{s.body.pr ? `Pull request #${s.body.pr}` : 'Default branch'}</div>
-                    <div className="text-xs text-zinc-500">
+                    <div className="text-ink-900">{s.body.pr ? `Pull request #${s.body.pr}` : 'Default branch'}</div>
+                    <div className="text-xs text-ink-500">
                       {s.body.repo} · <Mono>{s.body.commit.slice(0, 7)}</Mono>
                     </div>
                   </Td>
-                  <Td className="text-zinc-600">{s.body.counts ? `${s.body.counts.new} new · ${s.body.counts.existing} existing · ${s.body.counts.waived} waived` : '—'}</Td>
-                  <Td className="text-xs text-zinc-500">{s.body.rules.map((r) => `${r.rule} v${r.version}`).join(', ')}</Td>
-                  <Td className="whitespace-nowrap text-right text-xs text-zinc-500">{formatDate(s.at, true)}</Td>
+                  <Td className="text-ink-600">{s.body.counts ? `${s.body.counts.new} new · ${s.body.counts.existing} existing · ${s.body.counts.waived} waived` : '—'}</Td>
+                  <Td className="text-xs text-ink-500">{s.body.rules.map((r) => `${r.rule} v${r.version}`).join(', ')}</Td>
+                  <Td className="whitespace-nowrap text-right text-xs text-ink-500">{formatDate(s.at, true)}</Td>
                 </tr>
               ))}
             </Table>
@@ -170,16 +150,16 @@ export function SharePage({ token }: { token: string }) {
           {data.exceptions.length === 0 ? (
             <EmptyState title="No exceptions" />
           ) : (
-            <ul className="divide-y divide-zinc-100">
+            <ul className="divide-y divide-ink-100">
               {data.exceptions.map((e, i) => (
                 <li key={i} className="px-5 py-4 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
                     {e.rule && <RuleKey>{e.rule}</RuleKey>}
-                    <Mono className="text-zinc-800">{e.location}</Mono>
+                    <Mono className="text-ink-800">{e.location}</Mono>
                     <Badge tone={e.status === 'approved' ? 'blue' : e.status === 'requested' ? 'amber' : 'gray'}>{e.status}</Badge>
                   </div>
-                  <p className="mt-1.5 text-zinc-700">“{e.reason}”</p>
-                  <div className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1.5 text-ink-700">“{e.reason}”</p>
+                  <div className="mt-1 text-xs text-ink-500">
                     Requested by {e.requestedBy} {timeAgo(e.requestedAt)}
                     {e.decidedBy && ` · decided by ${e.decidedBy} on ${formatDate(e.decidedAt)}`}
                     {e.expiresAt && ` · until ${formatDate(e.expiresAt)}`}
@@ -195,17 +175,17 @@ export function SharePage({ token }: { token: string }) {
           <Table head={<><Th>#</Th><Th>What happened</Th><Th>Header SHA-256</Th></>}>
             {[...data.records].reverse().map((r) => (
               <tr key={r.seq}>
-                <Td className="font-mono text-xs text-zinc-500">{r.seq}</Td>
-                <Td className="text-zinc-800">{r.text}</Td>
+                <Td className="font-mono text-xs text-ink-500">{r.seq}</Td>
+                <Td className="text-ink-800">{r.text}</Td>
                 <Td>
-                  <Mono className="text-xs text-zinc-500">{r.headerSha256.slice(0, 16)}…</Mono>
+                  <Mono className="text-xs text-ink-500">{r.headerSha256.slice(0, 16)}…</Mono>
                 </Td>
               </tr>
             ))}
           </Table>
         </Card>
-        <p className="flex items-center justify-center gap-2 pb-8 text-xs text-zinc-500">
-          <FileCheck2 className="size-3.5" /> Generated {formatDate(data.generatedAt, true)} by LexCompiler. Every view of this page is logged for the workspace.{data.packUrl && <> <a href={data.packUrl} className="text-indigo-600 hover:underline">Download the evidence pack</a>.</>}
+        <p className="flex items-center justify-center gap-2 pb-8 text-xs text-ink-500">
+          <FileCheck2 className="size-3.5" /> Generated {formatDate(data.generatedAt, true)} by LexCompiler. Every view of this page is logged for the workspace.{data.packUrl && <> <a href={data.packUrl} className="text-brand-600 hover:underline">Download the evidence pack</a>.</>}
         </p>
       </main>
     </div>

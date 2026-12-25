@@ -65,66 +65,65 @@ export const LiveDocsAndRubricView: React.FC<LiveDocsAndRubricViewProps> = ({
   return (
     <div className="p-6 space-y-6 w-full">
       {/* Systems Architecture Specification Header */}
-      <div className="p-6 rounded-2xl bg-[#0A0C12] border border-white/[0.08] space-y-3">
+      <div className="p-6 rounded-lg bg-white border border-ink-200 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1.5">
             <BookOpen className="w-3.5 h-3.5" />
-            SYSTEMS ARCHITECTURE SPECIFICATION &amp; FORMAL VERIFICATION REFERENCE (/docs)
+            Architecture reference
           </span>
-          <span className="text-xs font-mono text-emerald-400 font-medium">
+          <span className="text-xs text-emerald-800 font-medium">
             Protocol Version: MCP 2025-03-26 · SMT-LIB v2.6 · SARIF v2.1.0
           </span>
         </div>
 
-        <h2 className="text-xl font-bold text-white">
-          LexCompiler: Neuro-Symbolic Law-to-AST Compiler &amp; Formal Verification Engine
+        <h2 className="text-xl font-bold text-ink-900">
+          How LexCompiler works
         </h2>
-        <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed max-w-5xl">
-          LexCompiler bridges the impedance mismatch between unstructured regulatory statutes and
-          deterministic software execution. By compiling natural-language legal obligations (in
+        <p className="text-xs sm:text-sm text-ink-700 leading-relaxed max-w-5xl">
+          LexCompiler turns written obligations into logic a computer can prove. By compiling natural-language legal obligations (in
           English and বাংলা) into Quantifier-Free Linear Integer Arithmetic and Uninterpreted
-          Functions (<code className="text-amber-300">QF_LIA</code> /{' '}
-          <code className="text-amber-300">QF_UF</code>), LexCompiler mathematically proves
-          repository compliance using the <strong className="text-white">Microsoft Z3</strong>{' '}
+          Functions (<code className="text-amber-800">QF_LIA</code> /{' '}
+          <code className="text-amber-800">QF_UF</code>), LexCompiler mathematically proves
+          repository compliance using the <strong className="text-ink-900">Microsoft Z3</strong>{' '}
           theorem prover and synthesizes pre-verified remediation pull requests.
         </p>
       </div>
 
       {/* SECTION 1: Core Engineering Specifications */}
       <div className="space-y-3">
-        <h3 className="text-xs font-mono font-semibold uppercase tracking-widest text-zinc-400 flex items-center gap-2">
-          <Layers className="w-4 h-4 text-amber-400" />
-          1. Core Neuro-Symbolic Subsystem Specifications
+        <h3 className="text-xs font-semibold text-ink-600 flex items-center gap-2">
+          <Layers className="w-4 h-4 text-amber-800" />
+          1. The parts
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {ARCHITECTURE_PILLARS.map((item) => (
             <div
               key={item.id}
-              className="p-5 rounded-2xl bg-[#0A0C12] border border-white/[0.08] flex flex-col justify-between space-y-3"
+              className="p-5 rounded-lg bg-white border border-ink-200 flex flex-col justify-between space-y-3"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono uppercase text-amber-300">
+                  <span className="text-xs text-amber-800">
                     {item.category}
                   </span>
-                  <span className="px-2 py-0.5 rounded text-[10.5px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  <span className="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
                     {item.badge}
                   </span>
                 </div>
-                <div className="text-sm font-bold text-white">{item.title}</div>
+                <div className="text-sm font-bold text-ink-900">{item.title}</div>
 
                 <div className="flex flex-wrap gap-1.5 pt-0.5">
                   {item.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#06070B] text-zinc-300 border border-white/[0.07]"
+                      className="px-2 py-0.5 rounded text-xs bg-ink-50 text-ink-700 border border-ink-200"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
 
-                <p className="text-xs text-zinc-300 leading-relaxed bg-[#06070B] p-3 rounded-xl border border-white/[0.06] font-mono">
+                <p className="text-xs text-ink-700 leading-relaxed bg-ink-50 p-3 rounded-lg border border-ink-200">
                   {item.specification}
                 </p>
               </div>
@@ -135,8 +134,8 @@ export const LiveDocsAndRubricView: React.FC<LiveDocsAndRubricViewProps> = ({
 
       {/* SECTION 2: Versioned Production Prompt Registry */}
       <div className="space-y-3 pt-2">
-        <h3 className="text-xs font-mono font-semibold uppercase tracking-widest text-zinc-400 flex items-center gap-2">
-          <Terminal className="w-4 h-4 text-emerald-400" />
+        <h3 className="text-xs font-semibold text-ink-600 flex items-center gap-2">
+          <Terminal className="w-4 h-4 text-emerald-800" />
           2. Versioned Neuro-Symbolic Prompt Registry (XML Role Prompts · DSPy Signatures · CEGIS
           Templates)
         </h3>
@@ -145,20 +144,20 @@ export const LiveDocsAndRubricView: React.FC<LiveDocsAndRubricViewProps> = ({
           {promptLibrary.map((pr) => (
             <div
               key={pr.id}
-              className="p-5 rounded-2xl bg-[#0A0C12] border border-white/[0.08] space-y-3"
+              className="p-5 rounded-lg bg-white border border-ink-200 space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="px-2 py-0.5 rounded text-[10.5px] font-mono font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                <span className="px-2 py-0.5 rounded text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200">
                   {pr.id} · {pr.version}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleCopy(pr.id, pr.systemPromptXml)}
-                  className="text-xs font-mono text-amber-300 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  className="text-xs text-amber-800 hover:underline inline-flex items-center gap-1 cursor-pointer"
                 >
                   {copiedId === pr.id ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" /> Copied XML
+                      <Check className="w-3.5 h-3.5 text-emerald-800" /> Copied XML
                     </>
                   ) : (
                     <>
@@ -167,13 +166,13 @@ export const LiveDocsAndRubricView: React.FC<LiveDocsAndRubricViewProps> = ({
                   )}
                 </button>
               </div>
-              <div className="text-sm font-bold text-white">{pr.title}</div>
-              <div className="text-xs font-mono text-emerald-300">{pr.agentRole}</div>
-              <pre className="p-3 rounded-xl bg-[#06070B] border border-white/[0.06] text-[11px] font-mono text-indigo-200 overflow-x-auto whitespace-pre-wrap leading-relaxed">
+              <div className="text-sm font-bold text-ink-900">{pr.title}</div>
+              <div className="text-xs font-mono text-emerald-800">{pr.agentRole}</div>
+              <pre className="p-3 rounded-lg bg-ink-50 border border-ink-200 text-xs font-mono text-brand-700 overflow-x-auto whitespace-pre-wrap leading-relaxed">
                 {pr.systemPromptXml}
               </pre>
-              <div className="text-[11px] font-mono text-zinc-400">
-                <strong className="text-zinc-200">Output Schema Contract:</strong>{' '}
+              <div className="text-xs text-ink-600">
+                <strong className="text-ink-900">Output Schema Contract:</strong>{' '}
                 {pr.outputSchemaZodSummary}
               </div>
             </div>

@@ -48,23 +48,23 @@ export const HybridRagStudio: React.FC<HybridRagStudioProps> = ({ initialReport 
   return (
     <div className="p-6 space-y-5 w-full">
       {/* Top RAG Architecture Badges */}
-      <div className="p-4 rounded-xl bg-[#0D131F] border border-indigo-500/40 space-y-3">
+      <div className="p-4 rounded-lg bg-white border border-ink-200 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
-              <Database className="w-4 h-4 text-indigo-400" />
+            <h2 className="text-sm font-bold text-ink-900 flex items-center gap-2">
+              <Database className="w-4 h-4 text-brand-700" />
               Hybrid RAG: Dense Vectors + BM25 + Graph Walk, Fused with RRF
             </h2>
-            <p className="text-xs text-slate-400 font-mono mt-0.5">
+            <p className="text-xs text-ink-600 mt-0.5">
               Vector DB: {ragReport.vectorDbBackend} · Graph DB: {ragReport.graphDbBackend}
             </p>
           </div>
 
-          <div className="flex items-center gap-2 font-mono text-xs">
-            <span className="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
               Heuristic score: {(ragReport.ragasMetrics.overallRagasScore * 100).toFixed(1)}%
             </span>
-            <span className="px-2.5 py-1 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
+            <span className="px-2.5 py-1 rounded bg-brand-50 text-brand-700 border border-brand-200">
               Latency: {ragReport.latencyMs} ms
             </span>
           </div>
@@ -75,7 +75,7 @@ export const HybridRagStudio: React.FC<HybridRagStudioProps> = ({ initialReport 
           {ragReport.techniquesExecuted.map((tech) => (
             <span
               key={tech}
-              className="px-2 py-0.5 rounded text-[10.5px] font-mono bg-indigo-950/80 text-indigo-200 border border-indigo-500/30"
+              className="px-2 py-0.5 rounded text-xs bg-brand-50 text-brand-700 border border-brand-200"
             >
               ✓ {tech}
             </span>
@@ -89,13 +89,13 @@ export const HybridRagStudio: React.FC<HybridRagStudioProps> = ({ initialReport 
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ask any cross-cutting legal-to-AST question..."
-            className="flex-1 rounded-lg bg-[#070A10] border border-slate-700 px-3.5 py-2 text-xs font-mono text-slate-100 focus:border-indigo-400 focus:outline-none"
+            className="flex-1 rounded-lg bg-ink-50 border border-ink-200 px-3.5 py-2 text-xs text-ink-900 focus:border-brand-300 focus:outline-none"
           />
           <button
             type="button"
             disabled={isSearching}
             onClick={() => handleRunQuery()}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-mono font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white cursor-pointer"
           >
             <Search className="w-3.5 h-3.5" />
             {isSearching ? 'Retrieving...' : 'Execute Hybrid + Graph RAG'}
@@ -109,7 +109,7 @@ export const HybridRagStudio: React.FC<HybridRagStudioProps> = ({ initialReport 
               key={i}
               type="button"
               onClick={() => handleRunQuery(sq)}
-              className="text-left px-2.5 py-1 rounded text-[10.5px] font-mono bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 cursor-pointer truncate max-w-md"
+              className="text-left px-2.5 py-1 rounded text-xs bg-ink-100 hover:bg-ink-100 text-ink-700 border border-ink-200 cursor-pointer truncate max-w-md"
             >
               Q{i + 1}: {sq}
             </button>
@@ -119,21 +119,21 @@ export const HybridRagStudio: React.FC<HybridRagStudioProps> = ({ initialReport 
 
       {/* Query expansion and retrieval scores */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 p-4 rounded-xl bg-[#0A0E17] border border-slate-800 space-y-2.5">
-          <div className="text-xs font-mono font-bold uppercase text-amber-300 flex items-center gap-1.5">
+        <div className="lg:col-span-7 p-4 rounded-lg bg-white border border-ink-200 space-y-2.5">
+          <div className="text-xs font-bold text-amber-800 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
             Query Rewrite and Expansion with the Matching Clause's SMT Text
           </div>
-          <div className="text-[11px] font-mono text-slate-300 bg-[#06090F] p-2.5 rounded border border-slate-800">
-            <span className="text-indigo-400">Deontic Query Rewrite:</span>{' '}
+          <div className="text-xs text-ink-700 bg-ink-50 p-2.5 rounded border border-ink-200">
+            <span className="text-brand-700">Deontic Query Rewrite:</span>{' '}
             {ragReport.rewrittenDeonticQuery}
           </div>
-          <div className="text-[11px] font-mono text-emerald-300 bg-[#06090F] p-2.5 rounded border border-slate-800">
-            <span className="text-amber-400">SMT expansion:</span>{' '}
+          <div className="text-xs text-emerald-800 bg-ink-50 p-2.5 rounded border border-ink-200">
+            <span className="text-amber-800">SMT expansion:</span>{' '}
             {ragReport.hydeHypotheticalFormalQuery}
           </div>
-          <div className="p-3 rounded-lg bg-indigo-950/35 border border-indigo-500/40 text-xs text-slate-200 leading-relaxed">
-            <strong className="text-indigo-300 font-mono">
+          <div className="p-3 rounded-lg bg-brand-50 border border-brand-200 text-xs text-ink-900 leading-relaxed">
+            <strong className="text-brand-700">
               Grounded answer:{' '}
             </strong>
             {ragReport.synthesizedNeuroSymbolicAnswer}
@@ -141,8 +141,8 @@ export const HybridRagStudio: React.FC<HybridRagStudioProps> = ({ initialReport 
         </div>
 
         {/* Retrieval scores */}
-        <div className="lg:col-span-5 p-4 rounded-xl bg-[#0A0E17] border border-slate-800 space-y-3">
-          <div className="text-xs font-mono font-bold uppercase text-emerald-300">
+        <div className="lg:col-span-5 p-4 rounded-lg bg-white border border-ink-200 space-y-3">
+          <div className="text-xs font-bold text-emerald-800">
             Retrieval Scores (against category-derived labels)
           </div>
           <div className="space-y-2">
@@ -154,13 +154,13 @@ export const HybridRagStudio: React.FC<HybridRagStudioProps> = ({ initialReport 
               { label: 'Context Precision', val: ragReport.ragasMetrics.contextPrecision },
             ].map((m) => (
               <div key={m.label} className="space-y-1">
-                <div className="flex justify-between text-[11px] font-mono">
-                  <span className="text-slate-300">{m.label}</span>
-                  <span className="text-emerald-300 font-bold">{(m.val * 100).toFixed(1)}%</span>
+                <div className="flex justify-between text-xs">
+                  <span className="text-ink-700">{m.label}</span>
+                  <span className="text-emerald-800 font-bold">{(m.val * 100).toFixed(1)}%</span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-ink-100 overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-indigo-500 to-emerald-400"
+                    className="h-full rounded-full bg-brand-600"
                     style={{ width: `${m.val * 100}%` }}
                   />
                 </div>
@@ -173,50 +173,50 @@ export const HybridRagStudio: React.FC<HybridRagStudioProps> = ({ initialReport 
       {/* Retrieved Contextual RAG Chunks + Knowledge Graph Triples */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7 space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
-            <Layers className="w-4 h-4 text-indigo-400" />
+          <h3 className="text-xs font-bold text-ink-900 flex items-center gap-2">
+            <Layers className="w-4 h-4 text-brand-700" />
             Retrieved Anthropic-Style Contextual Chunks (Reranked via Dense + BM25 + Graph RRF)
           </h3>
 
           {ragReport.retrievedChunks.map((item, idx) => (
             <div
               key={item.chunk.chunkId}
-              className="p-3.5 rounded-xl bg-[#0B101B] border border-slate-800 space-y-2"
+              className="p-3.5 rounded-lg bg-white border border-ink-200 space-y-2"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                  <span className="px-2 py-0.5 rounded text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200">
                     Rank #{idx + 1} · {item.chunk.sourceType}
                   </span>
-                  <span className="text-xs font-mono font-bold text-slate-100">
+                  <span className="text-xs font-bold text-ink-900">
                     {item.chunk.citationOrPath}
                   </span>
-                  <span className="px-1.5 py-0.5 rounded text-[9.5px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                  <span className="px-1.5 py-0.5 rounded text-xs bg-amber-50 text-amber-800 border border-amber-200">
                     {item.chunk.chunkStrategy}
                   </span>
                 </div>
 
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                   Rerank: {item.crossEncoderRerankScore} · {item.cragVerdict}
                 </span>
               </div>
 
               {/* Anthropic Contextual Prefix Highlight */}
-              <div className="p-2 rounded bg-indigo-950/40 border border-indigo-500/30 text-[10.5px] font-mono text-indigo-200">
+              <div className="p-2 rounded bg-brand-50 border border-brand-200 text-xs text-brand-700">
                 {item.chunk.anthropicContextualPrefix}
               </div>
 
               {/* Raw Chunk Content */}
-              <pre className="p-2.5 rounded bg-[#06090F] border border-slate-800/90 text-[11px] font-mono text-slate-200 overflow-x-auto whitespace-pre-wrap">
+              <pre className="p-2.5 rounded bg-ink-50 border border-ink-200 text-xs font-mono text-ink-900 overflow-x-auto whitespace-pre-wrap">
                 {item.chunk.rawChunkText}
               </pre>
 
               {/* Hybrid Scoring Breakdown */}
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-400 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-600 pt-1">
                 <span>pgvector Cosine: {item.denseVectorScore}</span>
                 <span>BM25 Sparse: {item.bm25KeywordScore}</span>
                 <span>Graph RAG 2-Hop Boost: +{item.graphTraversalBoost}</span>
-                <span className="text-indigo-300 font-semibold">
+                <span className="text-brand-700 font-semibold">
                   Hybrid RRF: {item.rrfHybridScore}
                 </span>
               </div>
@@ -226,8 +226,8 @@ export const HybridRagStudio: React.FC<HybridRagStudioProps> = ({ initialReport 
 
         {/* Graph triples reached by the walk */}
         <div className="lg:col-span-5 space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
-            <Network className="w-4 h-4 text-emerald-400" />
+          <h3 className="text-xs font-bold text-ink-900 flex items-center gap-2">
+            <Network className="w-4 h-4 text-emerald-800" />
             Graph Triples Reached ({ragReport.graphDbBackend})
           </h3>
 
@@ -235,18 +235,18 @@ export const HybridRagStudio: React.FC<HybridRagStudioProps> = ({ initialReport 
             {ragReport.matchedGraphTriples.map((tr) => (
               <div
                 key={tr.id}
-                className="p-3 rounded-xl bg-[#0B101B] border border-slate-800 space-y-1.5"
+                className="p-3 rounded-lg bg-white border border-ink-200 space-y-1.5"
               >
-                <div className="flex items-center justify-between text-[10.5px] font-mono">
-                  <span className="text-amber-300 font-semibold">{tr.subject}</span>
-                  <span className="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-amber-800 font-semibold">{tr.subject}</span>
+                  <span className="px-1.5 py-0.5 rounded bg-brand-50 text-brand-700">
                     —[{tr.predicate}]→
                   </span>
-                  <span className="text-emerald-300 font-semibold truncate max-w-[180px]">
+                  <span className="text-emerald-800 font-semibold truncate max-w-[180px]">
                     {tr.object}
                   </span>
                 </div>
-                <pre className="p-2 rounded bg-[#06090F] text-[10px] font-mono text-slate-400 overflow-x-auto">
+                <pre className="p-2 rounded bg-ink-50 text-xs font-mono text-ink-600 overflow-x-auto">
                   {tr.cypherQuerySnippet}
                 </pre>
               </div>

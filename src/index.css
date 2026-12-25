@@ -1,19 +1,54 @@
 @import "tailwindcss";
 
+/*
+ * Colours. "ink" is the neutral scale (a navy grey), "brand" the one action colour (blue-black ink),
+ * "marker" the highlighter: it marks quoted contract words and the code line that breaks a rule,
+ * and nothing else. Red, amber and green come from Tailwind and only ever mean a status.
+ * src/contrast.test.tsx reads these values.
+ */
+@theme {
+  --font-sans: 'Public Sans', 'Noto Sans Bengali', system-ui, sans-serif;
+  --font-serif: 'Source Serif 4', 'Noto Sans Bengali', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', 'Noto Sans Bengali', ui-monospace, monospace;
+
+  --color-ink-50: #f5f7f9;
+  --color-ink-100: #eaeef2;
+  --color-ink-200: #d8dfe6;
+  --color-ink-300: #bcc7d2;
+  --color-ink-400: #8a97a6;
+  --color-ink-500: #596778;
+  --color-ink-600: #465463;
+  --color-ink-700: #33404f;
+  --color-ink-800: #202d3d;
+  --color-ink-900: #14233b;
+  --color-ink-950: #0c1728;
+
+  --color-brand-50: #edf3fa;
+  --color-brand-100: #d9e6f4;
+  --color-brand-200: #b7cfe9;
+  --color-brand-300: #8ab0da;
+  --color-brand-400: #5a8bc4;
+  --color-brand-500: #326bac;
+  --color-brand-600: #1f5494;
+  --color-brand-700: #1a467c;
+  --color-brand-800: #173a65;
+  --color-brand-900: #142f50;
+  --color-brand-950: #0c1e35;
+
+  --color-marker-100: #fff6cc;
+  --color-marker-200: #ffeb99;
+  --color-marker-300: #ffe27a;
+}
+
 @layer base {
-  :root {
-    --font-sans: 'Inter', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', 'Noto Sans Bengali', monospace;
-    --font-serif: 'Newsreader', 'Noto Sans Bengali', Georgia, serif;
-  }
-
   html {
-    font-size: 17px;
+    font-size: 16px;
+    color-scheme: light;
   }
 
-  /* Visible keyboard focus on every control (WCAG 2.4.7); amber-300 is >= 3:1 on all panel backgrounds. */
+  /* Visible keyboard focus on every control (WCAG 2.4.7). */
   :focus-visible {
-    outline: 2px solid var(--color-amber-300);
+    outline: 2px solid var(--color-brand-500);
     outline-offset: 2px;
   }
 
@@ -22,29 +57,37 @@
     min-height: 100vh;
     margin: 0;
     padding: 0;
+  }
+
+  body {
     font-family: var(--font-sans);
-    background-color: #050609;
-    background-image: radial-gradient(
-      ellipse 85% 38% at 55% -8%,
-      rgba(229, 193, 88, 0.065),
-      rgba(99, 102, 241, 0.055),
-      transparent
-    );
-    color: #F4F4F6;
-    letter-spacing: -0.011em;
+    background-color: var(--color-ink-50);
+    color: var(--color-ink-900);
   }
 
   h1, h2, h3, h4 {
-    letter-spacing: -0.022em;
+    text-wrap: balance;
   }
 
-  code, pre, .font-mono {
-    font-family: var(--font-mono);
-    font-variant-ligatures: contextual;
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Highlighter: a flat stroke that sits a little inside the line, like a real marker. */
+  mark {
+    background: linear-gradient(transparent 8%, var(--color-marker-300) 8%, var(--color-marker-300) 92%, transparent 92%);
+    color: inherit;
+    padding: 0 0.12em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   .font-legal {
     font-family: var(--font-serif);
+  }
+
+  ::selection {
+    background: var(--color-brand-200);
   }
 }
 
@@ -78,38 +121,10 @@
   animation: dashFlow 1.2s linear infinite;
 }
 
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-::-webkit-scrollbar-track {
-  background: #050609;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.24);
-}
-
-/* The product web app (sign-in, workspace, share pages): light, dense, neutral. */
-html.lexc-product {
-  font-size: 15px;
-  color-scheme: light;
-}
-html.lexc-product body,
-html.lexc-product #root {
-  background-color: #fafafa;
-  background-image: none;
-  color: #18181b;
-  letter-spacing: -0.006em;
-}
-html.lexc-product :focus-visible {
-  outline: 2px solid var(--color-indigo-500);
-  outline-offset: 2px;
-}
-html.lexc-product ::selection {
-  background: var(--color-indigo-100);
-  color: var(--color-indigo-950);
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

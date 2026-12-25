@@ -1,19 +1,14 @@
 import React, { useState } from 'react';
-import { Bot, GitPullRequest, Inbox, LayoutDashboard } from 'lucide-react';
 import { api, formatDate, timeAgo, useApi } from '../api';
 import { useSession } from '../ProductApp';
 import { Badge, Button, Card, EmptyState, ErrorNote, Field, Input, Link, Modal, Mono, Notice, PageHeader, RuleKey, Spinner, Tabs, Textarea, useToast } from '../ui';
 import { can, type ExceptionRecord } from '../types';
 
-const VIA: Record<string, { label: string; icon: React.ReactNode }> = {
-  github: { label: 'GitHub', icon: <GitPullRequest className="size-3.5" /> },
-  assistant: { label: 'coding assistant', icon: <Bot className="size-3.5" /> },
-  dashboard: { label: 'LexCompiler', icon: <LayoutDashboard className="size-3.5" /> },
-};
+const VIA: Record<string, string> = { github: 'GitHub', assistant: 'a coding assistant', dashboard: 'LexCompiler' };
 
 const STATUS: Record<ExceptionRecord['status'], React.ReactNode> = {
   requested: <Badge tone="amber" dot>Waiting for Legal</Badge>,
-  approved: <Badge tone="blue" dot>Approved</Badge>,
+  approved: <Badge tone="blue" dot>In force</Badge>,
   rejected: <Badge tone="red">Rejected</Badge>,
   expired: <Badge tone="gray">Expired</Badge>,
   revoked: <Badge tone="gray">Revoked</Badge>,
@@ -86,7 +81,7 @@ export function ExceptionsPage() {
         <Spinner />
       ) : list.length === 0 ? (
         <Card>
-          <EmptyState icon={<Inbox className="size-5" />} title={tab === 'waiting' ? 'No requests waiting' : tab === 'active' ? 'No exceptions in force' : 'Nothing closed yet'} description={tab === 'waiting' ? `When a pull request breaks a rule and can’t be fixed yet, the engineer asks here, and ${legal ? 'you decide' : 'Legal decides'}.` : undefined} />
+          <EmptyState title={tab === 'waiting' ? 'No requests waiting' : tab === 'active' ? 'No exceptions in force' : 'Nothing closed yet'} description={tab === 'waiting' ? `When a pull request breaks a rule and can’t be fixed yet, the engineer asks here, and ${legal ? 'you decide' : 'Legal decides'}.` : undefined} />
         </Card>
       ) : (
         <div className="space-y-3">
@@ -94,41 +89,40 @@ export function ExceptionsPage() {
             <Card key={e.id}>
               <div className="flex flex-wrap items-start gap-4">
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     {e.ruleKey && <RuleKey>{e.ruleKey}</RuleKey>}
-                    <span className="font-medium text-zinc-900">{e.ruleTitle}</span>
+                    <h2 className="text-lg font-semibold text-ink-900">{e.ruleTitle}</h2>
                     {STATUS[e.status]}
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-600">
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-600">
                     {e.filePath && (
-                      <Mono className="text-zinc-800">
+                      <Mono className="text-ink-800">
                         {e.filePath}:{e.startLine}
                       </Mono>
                     )}
                     {e.repoFullName && <span>{e.repoFullName}</span>}
                     {e.prNumber && e.repoFullName && (
-                      <a href={`https://github.com/${e.repoFullName}/pull/${e.prNumber}`} target="_blank" rel="noreferrer" className="text-indigo-600 hover:underline">
+                      <a href={`https://github.com/${e.repoFullName}/pull/${e.prNumber}`} target="_blank" rel="noreferrer" className="text-brand-700 underline underline-offset-2">
                         Pull request #{e.prNumber}
                       </a>
                     )}
                     {e.scanId && (
-                      <Link to={`/app/checks/${e.scanId}`} className="text-indigo-600 hover:underline">
+                      <Link to={`/app/checks/${e.scanId}`} className="text-brand-700 underline underline-offset-2">
                         Check
                       </Link>
                     )}
                   </div>
-                  {e.message && <p className="mt-1 text-sm text-zinc-500">{e.message}</p>}
-                  <blockquote className="mt-3 rounded-lg border-l-2 border-amber-300 bg-amber-50/50 px-3 py-2 text-sm text-zinc-800">“{e.reason}”</blockquote>
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
-                    {VIA[e.requestedFrom ?? '']?.icon}
-                    Requested by <span className="font-medium text-zinc-700">{e.requesterLabel}</span> from {VIA[e.requestedFrom ?? '']?.label ?? 'LexCompiler'} · {timeAgo(e.requestedAt)}
-                    {e.status === 'requested' && e.requestedUntil && <> · asked for until {formatDate(e.requestedUntil)}</>}
+                  {e.message && <p className="mt-1 text-sm leading-relaxed text-ink-600">{e.message}</p>}
+                  <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-900">“{e.reason}”</p>
+                  <div className="mt-1 text-sm text-ink-600">
+                    {e.requesterLabel}, from {VIA[e.requestedFrom ?? ''] ?? 'LexCompiler'}, {timeAgo(e.requestedAt)}
+                    {e.status === 'requested' && e.requestedUntil && <>. Asked for until {formatDate(e.requestedUntil)}</>}
                   </div>
                   {e.decidedAt && (
-                    <div className="mt-1 text-xs text-zinc-500">
-                      {e.status === 'rejected' ? 'Rejected' : e.status === 'revoked' ? 'Revoked' : 'Approved'} by <span className="font-medium text-zinc-700">{e.decidedByName ?? 'Legal'}</span> · {formatDate(e.decidedAt, true)}
-                      {e.expiresAt && ` · ${e.status === 'approved' ? 'until' : 'was until'} ${formatDate(e.expiresAt)}`}
-                      {e.decisionNote && <> · “{e.decisionNote}”</>}
+                    <div className="mt-4 border-t border-ink-200 pt-3 text-sm leading-relaxed text-ink-600">
+                      {e.status === 'rejected' ? 'Rejected' : e.status === 'revoked' ? 'Revoked' : 'Approved'} by <span className="font-medium text-ink-700">{e.decidedByName ?? 'Legal'}</span> on {formatDate(e.decidedAt, true)}
+                      {e.expiresAt && `, ${e.status === 'approved' ? 'until' : 'was until'} ${formatDate(e.expiresAt)}`}
+                      {e.decisionNote && <>: “{e.decisionNote}”</>}
                     </div>
                   )}
                 </div>
@@ -171,7 +165,7 @@ export function ExceptionsPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Input id="until" type="date" value={until} min={inDays(1)} max={inDays(365)} onChange={(ev) => setUntil(ev.target.value)} className="w-44" />
               {[7, 30, 90].map((d) => (
-                <Button key={d} size="sm" variant="ghost" onClick={() => setUntil(inDays(d))}>
+                <Button key={d} size="sm" onClick={() => setUntil(inDays(d))}>
                   {d} days
                 </Button>
               ))}

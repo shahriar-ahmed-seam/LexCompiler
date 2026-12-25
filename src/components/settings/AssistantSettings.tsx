@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Copy, KeyRound } from 'lucide-react';
+import { Copy } from 'lucide-react';
+import { TopBar } from '../../product/dark/TopBar';
 
 /**
  * Settings → "Connect a coding assistant" (product guide, Phase 4a): personal access tokens for
@@ -132,13 +133,11 @@ export function AssistantSettings() {
   const shown = configs.find((c) => c.client === client) ?? configs[0];
 
   return (
-    <div className="min-h-screen bg-[#050609] text-zinc-100 p-6">
-      <header className="flex flex-wrap items-center gap-4 mb-6">
-        <KeyRound className="w-6 h-6 text-amber-300" aria-hidden />
-        <h1 className="text-xl font-semibold">Connect a coding assistant</h1>
-        <label className="text-sm text-zinc-300 flex items-center gap-2">
+    <div className="min-h-screen bg-ink-50 text-ink-900">
+      <TopBar>
+        <label className="ml-auto flex items-center gap-2">
           Workspace
-          <select aria-label="Workspace" className="bg-[#0B101B] border border-zinc-700 rounded px-2 py-1" value={workspaceId} onChange={(e) => setWorkspaceId(e.target.value)}>
+          <select aria-label="Workspace" className="rounded-md bg-white px-2 py-1.5 text-ink-900" value={workspaceId} onChange={(e) => setWorkspaceId(e.target.value)}>
             {workspaces.map((w) => (
               <option key={w.id} value={w.id}>
                 {w.name} ({w.role})
@@ -146,23 +145,22 @@ export function AssistantSettings() {
             ))}
           </select>
         </label>
-        <a className="text-sm text-sky-300 underline ml-auto" href="/lab">
-          Back to the demo dashboard
-        </a>
-      </header>
+      </TopBar>
+      <div className="px-5 py-8 sm:px-8">
+      <h1 className="mb-8 text-[1.9rem] font-semibold tracking-tight">Connect a coding assistant</h1>
 
       {message && (
-        <p role={message.kind === 'error' ? 'alert' : 'status'} className={`mb-4 rounded px-3 py-2 text-sm ${message.kind === 'error' ? 'bg-rose-950 text-rose-200' : 'bg-emerald-950 text-emerald-200'}`}>
+        <p role={message.kind === 'error' ? 'alert' : 'status'} className={`mb-4 rounded px-3 py-2 text-sm ${message.kind === 'error' ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-800'}`}>
           {message.text}
         </p>
       )}
 
       <div className="grid gap-6 lg:grid-cols-2 max-w-6xl">
         <section aria-labelledby="tokens-heading" className="space-y-4">
-          <h2 id="tokens-heading" className="text-sm font-semibold text-zinc-300 uppercase tracking-wide">
+          <h2 id="tokens-heading" className="text-lg font-semibold text-ink-900">
             Your tokens
           </h2>
-          <p className="text-sm text-zinc-300">
+          <p className="text-sm text-ink-700">
             A token acts as you, with your role, in this workspace only. Assistants send it to <span className="font-mono">{mcpUrl || '/mcp'}</span>. LexCompiler stores only its hash.
           </p>
           <form
@@ -172,34 +170,34 @@ export function AssistantSettings() {
               void create();
             }}
           >
-            <label className="text-xs text-zinc-300">
+            <label className="text-sm text-ink-700">
               Token name
-              <input className="mt-1 block bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 text-sm w-56" value={name} onChange={(e) => setName(e.target.value)} placeholder="Laptop, Claude Code" />
+              <input className="mt-1 block rounded-md border border-ink-300 bg-white px-3 py-2 text-sm w-56" value={name} onChange={(e) => setName(e.target.value)} placeholder="Laptop, Claude Code" />
             </label>
-            <label className="text-xs text-zinc-300">
+            <label className="text-sm text-ink-700">
               Expires after
-              <select className="mt-1 block bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 text-sm" value={days} onChange={(e) => setDays(e.target.value)}>
+              <select className="mt-1 block rounded-md border border-ink-300 bg-white px-3 py-2 text-sm" value={days} onChange={(e) => setDays(e.target.value)}>
                 <option value="7">7 days</option>
                 <option value="30">30 days</option>
                 <option value="90">90 days</option>
               </select>
             </label>
-            <button type="submit" disabled={busy || !name.trim() || !workspaceId} className="rounded bg-sky-700 hover:bg-sky-800 text-white px-3 py-1.5 text-sm disabled:opacity-50">
+            <button type="submit" disabled={busy || !name.trim() || !workspaceId} className="rounded-md bg-brand-700 font-semibold hover:bg-brand-800 text-white px-3 py-1.5 text-sm disabled:opacity-50">
               Create token
             </button>
           </form>
           <ul className="space-y-2">
-            {tokens.length === 0 && <li className="text-sm text-zinc-400">No tokens yet.</li>}
+            {tokens.length === 0 && <li className="text-sm text-ink-600">No tokens yet.</li>}
             {tokens.map((t) => {
               const status = t.revokedAt ? 'revoked' : new Date(t.expiresAt) <= new Date() ? 'expired' : 'active';
               return (
-                <li key={t.id} aria-label={`Token ${t.name}`} className="rounded border border-zinc-800 p-2 text-sm flex flex-wrap items-center gap-3">
+                <li key={t.id} aria-label={`Token ${t.name}`} className="rounded-lg border border-ink-200 bg-white p-4 text-sm flex flex-wrap items-center gap-3">
                   <span className="font-semibold">{t.name}</span>
-                  <span className="text-xs text-zinc-400">
+                  <span className="text-sm text-ink-600">
                     {status === 'active' ? `expires ${day(t.expiresAt)}` : status} · {t.lastUsedAt ? `last used ${day(t.lastUsedAt)}` : 'never used'}
                   </span>
                   {status === 'active' && (
-                    <button type="button" disabled={busy} onClick={() => void revoke(t)} className="ml-auto rounded bg-rose-700 hover:bg-rose-800 text-white px-2 py-1 text-xs disabled:opacity-50">
+                    <button type="button" disabled={busy} onClick={() => void revoke(t)} className="ml-auto rounded-md border border-ink-300 bg-white font-semibold text-rose-700 hover:border-rose-300 hover:bg-rose-50 px-2 py-1 text-xs disabled:opacity-50">
                       Revoke {t.name}
                     </button>
                   )}
@@ -211,22 +209,22 @@ export function AssistantSettings() {
 
         {created && shown && (
           <section aria-labelledby="config-heading" className="space-y-3">
-            <h2 id="config-heading" className="text-sm font-semibold text-zinc-300 uppercase tracking-wide">
+            <h2 id="config-heading" className="text-lg font-semibold text-ink-900">
               Configuration
             </h2>
-            <div className="rounded border border-amber-700 bg-amber-950/40 p-2 space-y-2">
-              <p className="text-sm text-amber-100">Copy the token for &quot;{created.name}&quot; now. It is shown once.</p>
+            <div className="rounded border border-amber-300 bg-amber-50 p-2 space-y-2">
+              <p className="text-sm text-amber-800">Copy the token for &quot;{created.name}&quot; now. It is shown once.</p>
               <div className="flex gap-2">
-                <input readOnly aria-label="New token" className="flex-1 font-mono text-xs bg-[#0B101B] border border-zinc-700 rounded px-2 py-1" value={created.token} />
-                <button type="button" onClick={() => void copy(created.token, 'token')} className="rounded bg-zinc-700 hover:bg-zinc-800 text-white px-2 py-1 text-xs inline-flex items-center gap-1">
+                <input readOnly aria-label="New token" className="flex-1 text-xs rounded-md border border-ink-300 bg-white px-3 py-1.5" value={created.token} />
+                <button type="button" onClick={() => void copy(created.token, 'token')} className="rounded-md border border-ink-300 bg-white font-semibold text-ink-900 hover:border-ink-400 hover:bg-ink-50 px-2 py-1 text-xs inline-flex items-center gap-1">
                   <Copy className="w-3 h-3" aria-hidden /> Copy token
                 </button>
               </div>
-              <p className="text-xs text-zinc-300">Set it as LEXCOMPILER_TOKEN in your shell profile or a secrets manager, never in a committed file.</p>
+              <p className="text-sm text-ink-700">Set it as LEXCOMPILER_TOKEN in your shell profile or a secrets manager, never in a committed file.</p>
             </div>
-            <label className="text-xs text-zinc-300 block">
+            <label className="text-sm text-ink-700 block">
               Assistant
-              <select className="mt-1 block bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 text-sm" value={shown.client} onChange={(e) => setClient(e.target.value)}>
+              <select className="mt-1 block rounded-md border border-ink-300 bg-white px-3 py-2 text-sm" value={shown.client} onChange={(e) => setClient(e.target.value)}>
                 {configs.map((c) => (
                   <option key={c.client} value={c.client}>
                     {c.client}
@@ -234,18 +232,19 @@ export function AssistantSettings() {
                 ))}
               </select>
             </label>
-            <p className="text-xs text-zinc-300">
+            <p className="text-sm text-ink-700">
               <span className="font-mono">{shown.file}</span>
               {shown.holdsToken ? ': this file holds the token, so keep it private (outside every repository).' : ': the file names the variable, so it can be committed.'}
             </p>
-            <pre aria-label={`${shown.client} configuration`} className="rounded bg-[#0B101B] border border-zinc-800 p-3 text-xs overflow-x-auto">
+            <pre aria-label={`${shown.client} configuration`} className="rounded bg-white border border-ink-200 p-3 text-xs overflow-x-auto">
               {shown.text}
             </pre>
-            <button type="button" onClick={() => void copy(shown.text, `${shown.client} configuration`)} className="rounded bg-zinc-700 hover:bg-zinc-800 text-white px-2 py-1 text-xs inline-flex items-center gap-1">
+            <button type="button" onClick={() => void copy(shown.text, `${shown.client} configuration`)} className="rounded-md border border-ink-300 bg-white font-semibold text-ink-900 hover:border-ink-400 hover:bg-ink-50 px-2 py-1 text-xs inline-flex items-center gap-1">
               <Copy className="w-3 h-3" aria-hidden /> Copy configuration
             </button>
           </section>
         )}
+      </div>
       </div>
     </div>
   );

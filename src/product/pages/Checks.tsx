@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ExternalLink, GitBranch, GitPullRequest, Inbox } from 'lucide-react';
+import { ArrowLeft, ExternalLink, GitBranch, GitPullRequest } from 'lucide-react';
 import { api, formatDate, shortSha, timeAgo, useApi } from '../api';
 import { useSession } from '../ProductApp';
-import { Badge, Button, Card, EmptyState, ErrorNote, Field, Link, Modal, Mono, Notice, PageHeader, RuleKey, Spinner, Table, Tabs, Td, Textarea, Th, cx, useToast } from '../ui';
+import { Badge, Button, Card, Clause, CodeLines, EmptyState, ErrorNote, Field, Link, Modal, Mono, Notice, PageHeader, RuleKey, Spinner, Table, Tabs, Td, Textarea, Th, cx, useToast } from '../ui';
 import { can, type ExceptionRecord, type Finding, type RuleSummary, type ScanRecord } from '../types';
 import { conclusionBadge } from './Overview';
 import { CrewRunsPanel } from '../CrewRunsPanel';
@@ -10,7 +10,7 @@ import { CrewRunsPanel } from '../CrewRunsPanel';
 const TRIGGER: Record<string, string> = { pull_request: 'Pull request', push: 'Push', manual: 'Rules changed', rerun: 'Re-run', connect: 'Connected', baseline: 'Baseline' };
 
 function Counts({ s }: { s: ScanRecord['summary'] }) {
-  if (!s) return <span className="text-zinc-500">—</span>;
+  if (!s) return <span className="text-ink-500">—</span>;
   return (
     <span className="flex flex-wrap gap-1">
       {s.newCount > 0 && <Badge tone="red">{s.newCount} new</Badge>}
@@ -47,31 +47,31 @@ export function ChecksPage() {
         <Spinner />
       ) : shown.length === 0 ? (
         <Card>
-          <EmptyState icon={<GitPullRequest className="size-5" />} title="No checks yet" description="Checks run when a pull request is opened or updated, when the default branch changes, and when Legal approves a rule." />
+          <EmptyState title="No checks yet" description="Checks run when a pull request is opened or updated, when the default branch changes, and when Legal approves a rule." />
         </Card>
       ) : (
         <Card padded={false}>
           <Table head={<><Th>Result</Th><Th>Target</Th><Th>Findings</Th><Th>Rules</Th><Th className="text-right">When</Th></>}>
             {shown.map((s) => (
-              <tr key={s.id} className="hover:bg-zinc-50">
+              <tr key={s.id} className="hover:bg-ink-50">
                 <Td>{conclusionBadge(s.conclusion, s.status)}</Td>
                 <Td>
                   <Link to={`/app/checks/${s.id}`} className="block">
-                    <div className="flex items-center gap-2 font-medium text-zinc-900">
-                      {s.prNumber ? <GitPullRequest className="size-4 text-zinc-400" /> : <GitBranch className="size-4 text-zinc-400" />}
+                    <div className="flex items-center gap-2 text-[0.94rem] font-semibold text-ink-900">
+                      {s.prNumber ? <GitPullRequest className="size-4 text-ink-400" /> : <GitBranch className="size-4 text-ink-400" />}
                       {s.prNumber ? `Pull request #${s.prNumber}` : 'Default branch'}
-                      <Mono className="text-zinc-500">{shortSha(s.commitSha)}</Mono>
+                      <Mono className="text-ink-500">{shortSha(s.commitSha)}</Mono>
                     </div>
-                    <div className="mt-0.5 text-xs text-zinc-500">
-                      {s.repoFullName} · {TRIGGER[s.trigger] ?? s.trigger}
+                    <div className="text-sm text-ink-600">
+                      {s.repoFullName}, {(TRIGGER[s.trigger] ?? s.trigger.replace(/_/g, ' ')).toLowerCase()}
                     </div>
                   </Link>
                 </Td>
                 <Td>
                   <Counts s={s.summary} />
                 </Td>
-                <Td className="text-xs text-zinc-500">{s.ruleVersions.map((r) => `${r.ruleKey} v${r.version}`).join(', ') || '—'}</Td>
-                <Td className="whitespace-nowrap text-right text-xs text-zinc-500" >
+                <Td className="text-ink-600">{s.ruleVersions.map((r) => r.ruleKey).join(', ') || '—'}</Td>
+                <Td className="whitespace-nowrap text-right text-ink-600" >
                   <span title={new Date(s.createdAt).toLocaleString()}>{timeAgo(s.finishedAt ?? s.createdAt)}</span>
                 </Td>
               </tr>
@@ -92,7 +92,7 @@ export function CheckDetailPage({ scanId }: { scanId: string }) {
   const [asking, setAsking] = useState<Finding | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
-  const titles = useMemo(() => new Map((rules.data ?? []).map((r) => [r.key, r.title])), [rules.data]);
+  const byKey = useMemo(() => new Map((rules.data ?? []).map((r) => [r.key, r])), [rules.data]);
   const byFingerprint = useMemo(() => {
     const m = new Map<string, ExceptionRecord>();
     for (const e of exceptions.data ?? []) if (e.fingerprint && (e.status === 'requested' || e.status === 'approved') && !m.has(e.fingerprint)) m.set(e.fingerprint, e);
@@ -124,17 +124,17 @@ export function CheckDetailPage({ scanId }: { scanId: string }) {
   };
   return (
     <>
-      <Link to="/app/checks" className="mb-4 inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900">
+      <Link to="/app/checks" className="mb-4 inline-flex items-center gap-1 text-sm text-ink-500 hover:text-ink-900">
         <ArrowLeft className="size-4" /> Checks
       </Link>
       <PageHeader
         eyebrow={s.repoFullName}
         title={
-          <span className="flex items-center gap-3">
+          <span className="flex flex-wrap items-center gap-x-4">
             {s.prNumber ? `Pull request #${s.prNumber}` : 'Default branch'} {conclusionBadge(s.conclusion, s.status)}
           </span>
         }
-        description={`${TRIGGER[s.trigger] ?? s.trigger} check of ${shortSha(s.commitSha)} · ${formatDate(s.finishedAt ?? s.createdAt, true)}`}
+        description={`Commit ${shortSha(s.commitSha)}, checked ${formatDate(s.finishedAt ?? s.createdAt, true)}`}
         actions={
           s.repoFullName.includes('/') && (
             <a href={s.prNumber ? `${gh}/pull/${s.prNumber}` : `${gh}/commit/${s.commitSha}`} target="_blank" rel="noreferrer">
@@ -153,8 +153,8 @@ export function CheckDetailPage({ scanId }: { scanId: string }) {
           <Notice tone="amber">Z3 could not decide {s.summary.undecidedRuleKeys.join(', ')} in time. Those rules are not counted as passing.</Notice>
         </div>
       ) : null}
-      <div className="grid gap-6 lg:grid-cols-4">
-        <div className="space-y-6 lg:col-span-3">
+      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[1fr_14rem]">
+        <div className="min-w-0 space-y-8">
           {groups.map((g) => {
             const items = s.findings.filter((f) => f.state === g.state);
             if (items.length === 0 && g.state !== 'new') return null;
@@ -163,25 +163,25 @@ export function CheckDetailPage({ scanId }: { scanId: string }) {
                 {items.length === 0 ? (
                   <EmptyState title="No new findings" description="This check adds nothing that breaks an approved rule." />
                 ) : (
-                  <ul className="divide-y divide-zinc-100">
+                  <ul className="divide-y divide-ink-200">
                     {items.map((f) => {
                       const ex = byFingerprint.get(f.fingerprint);
+                      const rule = byKey.get(f.ruleKey);
+                      const clause = rule?.versions.find((v) => v.version === s.ruleVersions.find((r) => r.ruleKey === f.ruleKey)?.version) ?? rule?.current;
                       return (
-                        <li key={f.id} className="flex flex-wrap items-start gap-4 px-5 py-4">
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
+                        <li key={f.id} className="px-6 py-5">
+                          <div className="flex flex-wrap items-start justify-between gap-4">
+                            <div className="flex min-w-0 flex-1 basis-64 items-start gap-3">
                               <RuleKey>{f.ruleKey}</RuleKey>
-                              <span className="text-sm font-medium text-zinc-900">{titles.get(f.ruleKey) ?? ''}</span>
+                              <div className="min-w-0">
+                                <h3 className="font-semibold leading-6 text-ink-900">{rule?.title ?? ''}</h3>
+                                <p className="mt-1 max-w-2xl text-[0.94rem] leading-relaxed text-ink-700">{f.message}</p>
+                              </div>
                             </div>
-                            <a href={s.repoFullName.includes('/') ? `${gh}/blob/${s.commitSha}/${f.filePath}#L${f.startLine}` : undefined} target="_blank" rel="noreferrer" className="mt-1.5 inline-block font-mono text-[0.8rem] text-indigo-700 hover:underline">
-                              {f.filePath}:{f.startLine}
-                            </a>
-                            <p className="mt-1 text-sm text-zinc-600">{f.message}</p>
-                          </div>
                           <div className="shrink-0">
                             {ex ? (
                               ex.status === 'approved' ? (
-                                <Badge tone="blue" title={ex.decisionNote ?? ''}>Waived until {formatDate(ex.expiresAt)}</Badge>
+                                <Badge tone="blue" dot title={ex.decisionNote ?? ''}>Waived until {formatDate(ex.expiresAt)}</Badge>
                               ) : (
                                 <Link to="/app/exceptions">
                                   <Badge tone="amber" dot>Exception requested</Badge>
@@ -190,12 +190,36 @@ export function CheckDetailPage({ scanId }: { scanId: string }) {
                             ) : (
                               f.state !== 'waived' &&
                               can(workspace.role, 'requestExceptions') && (
-                                <Button size="sm" icon={<Inbox className="size-3.5" />} onClick={() => setAsking(f)}>
+                                <Button size="sm" onClick={() => setAsking(f)}>
                                   Request exception
                                 </Button>
                               )
                             )}
                           </div>
+                          </div>
+                          {f.state === 'new' && clause ? (
+                            <div className="mt-5 grid overflow-hidden rounded-md border border-ink-200 md:grid-cols-2">
+                              <div className="border-b border-ink-200 p-5 md:border-b-0 md:border-r">
+                                <h4 className="text-sm font-semibold text-ink-600">What was agreed: {clause.citation}</h4>
+                                <Clause className="mt-2 text-base" text={clause.sourceText} />
+                              </div>
+                              <div className="min-w-0 bg-ink-50 p-5">
+                                <h4 className="text-sm font-semibold text-ink-600">What the code does</h4>
+                                <a href={s.repoFullName.includes('/') ? `${gh}/blob/${s.commitSha}/${f.filePath}#L${f.startLine}` : undefined} target="_blank" rel="noreferrer" className="break-all text-sm text-brand-700 underline underline-offset-2">
+                              {f.filePath}:{f.startLine}
+                            </a>
+                                <div className="mt-3">
+                                  <CodeLines code={f.snippet} startLine={f.startLine} />
+                                </div>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="mt-2">
+                              <a href={s.repoFullName.includes('/') ? `${gh}/blob/${s.commitSha}/${f.filePath}#L${f.startLine}` : undefined} target="_blank" rel="noreferrer" className="break-all text-sm text-brand-700 underline underline-offset-2">
+                              {f.filePath}:{f.startLine}
+                            </a>
+                            </div>
+                          )}
                         </li>
                       );
                     })}
@@ -205,23 +229,24 @@ export function CheckDetailPage({ scanId }: { scanId: string }) {
             );
           })}
         </div>
-        <Card title="Details" className="h-fit">
-          <dl className="space-y-3 text-sm">
+        <aside>
+          <h2 className="text-lg font-semibold text-ink-900">Details</h2>
+          <dl className="mt-3 space-y-3 text-sm">
             {[
               ['Commit', <Mono key="c">{shortSha(s.commitSha)}</Mono>],
               ['Compared with', s.baseSha ? <Mono key="b">{shortSha(s.baseSha)}</Mono> : 'No baseline (default branch)'],
               ['Files read', s.filesScanned ?? '—'],
-              ['Rules', s.ruleVersions.map((r) => `${r.ruleKey} v${r.version}`).join(', ') || 'None in effect'],
+              ['Rule versions', s.ruleVersions.map((r) => `${r.ruleKey} v${r.version}`).join(', ') || 'None in effect'],
               ['Engine', <Mono key="e" className="break-all text-xs">{s.lexcompilerVersion}</Mono>],
             ].map(([k, v]) => (
               <div key={String(k)}>
-                <dt className="text-xs text-zinc-500">{k}</dt>
-                <dd className={cx('mt-0.5 text-zinc-800')}>{v}</dd>
+                <dt className="text-ink-600">{k}</dt>
+                <dd className={cx('font-semibold text-ink-900')}>{v}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-4 border-t border-zinc-100 pt-3 text-xs text-zinc-500">The code was parsed, never run. Re-running this commit with the same rule versions gives the same result.</p>
-        </Card>
+          <p className="mt-5 border-t border-ink-200 pt-4 text-sm leading-relaxed text-ink-600">The code was parsed, never run. Re-running this commit with the same rule versions gives the same result.</p>
+        </aside>
       </div>
       <Modal
         open={Boolean(asking)}
@@ -238,9 +263,9 @@ export function CheckDetailPage({ scanId }: { scanId: string }) {
         }
       >
         {asking && (
-          <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm">
+          <div className="rounded-lg border border-ink-200 bg-ink-50 px-3 py-2 text-sm">
             <RuleKey>{asking.ruleKey}</RuleKey> <Mono className="ml-1">{asking.filePath}:{asking.startLine}</Mono>
-            <p className="mt-1 text-zinc-600">{asking.message}</p>
+            <p className="mt-1 text-ink-600">{asking.message}</p>
           </div>
         )}
         <Field label="Why is this acceptable for now?" htmlFor="reason" hint="Say what makes it safe today and when it will be fixed.">

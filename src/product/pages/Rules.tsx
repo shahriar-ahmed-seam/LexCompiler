@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, CheckCircle2, CircleHelp, FileText, Pencil, Plus, Scale, Sparkles } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, CircleHelp, Pencil } from 'lucide-react';
 import { api, formatDate, formatHours, navigate, useApi } from '../api';
 import { useSession } from '../ProductApp';
-import { Badge, Button, Card, CodeBlock, EmptyState, ErrorNote, Field, Input, Link, Modal, Notice, PageHeader, RuleKey, Select, Spinner, Table, Td, Textarea, Th, cx, useToast } from '../ui';
+import { Badge, Button, Card, Clause, CodeBlock, EmptyState, ErrorNote, Field, Input, Link, Modal, Mono, Notice, PageHeader, RuleKey, Select, Spinner, Table, Td, Textarea, Th, useToast } from '../ui';
 import { can, type RuleCard, type RuleSummary, type RuleVersionSummary } from '../types';
 
 export const CATEGORY_OPTIONS: Array<[string, string]> = [
@@ -71,12 +71,12 @@ export function RulesPage() {
         actions={
           editor ? (
             <Link to="/app/rules/new">
-              <Button variant="primary" icon={<Plus className="size-4" />}>
+              <Button variant="primary" >
                 New rule
               </Button>
             </Link>
           ) : (
-            <span className="text-sm text-zinc-500">Only Legal can add or approve rules.</span>
+            <span className="text-sm text-ink-500">Only Legal can add or approve rules.</span>
           )
         }
       />
@@ -85,7 +85,7 @@ export function RulesPage() {
         <Spinner />
       ) : data.length === 0 ? (
         <Card>
-          <EmptyState icon={<Scale className="size-5" />} title="No rules yet" description="Paste a clause from a contract or regulation. LexCompiler reads it, and Legal approves the reading." action={editor && <Link to="/app/rules/new"><Button variant="primary">Create the first rule</Button></Link>} />
+          <EmptyState title="No rules yet" description="Paste a clause from a contract or regulation. LexCompiler reads it, and Legal approves the reading." action={editor && <Link to="/app/rules/new"><Button variant="primary">Create the first rule</Button></Link>} />
         </Card>
       ) : (
         <Card padded={false}>
@@ -93,25 +93,25 @@ export function RulesPage() {
             {data.map((r) => {
               const v = r.current ?? r.latest;
               return (
-                <tr key={r.id} className="cursor-pointer hover:bg-zinc-50" onClick={() => navigate(`/app/rules/${r.id}`)}>
-                  <Td className="w-[30%]">
-                    <div className="flex items-center gap-2">
+                <tr key={r.id} className="cursor-pointer hover:bg-ink-50" onClick={() => navigate(`/app/rules/${r.id}`)}>
+                  <Td className="w-[38%]">
+                    <div className="flex items-start gap-3">
                       <RuleKey>{r.key}</RuleKey>
-                      <span className="font-medium text-zinc-900">{r.title}</span>
+                      <Link to={`/app/rules/${r.id}`} className="text-[0.94rem] font-semibold leading-snug text-ink-900 hover:underline">{r.title}</Link>
                     </div>
-                    <div className="mt-1 text-xs text-zinc-500">{v.categoryLabel} · v{v.version}</div>
+                    <div className="mt-1 text-sm text-ink-600">{v.categoryLabel}, version {v.version}</div>
                   </Td>
-                  <Td className="text-zinc-600">{v.requires}</Td>
+                  <Td className="text-ink-600">{v.requires}</Td>
                   <Td>
                     <div className="flex flex-col items-start gap-1">
                       {versionStatus(v, Boolean(r.retiredAt))}
                       {r.hasDraft && v.status !== 'draft' && <Badge tone="amber">New version waiting</Badge>}
                     </div>
                   </Td>
-                  <Td className="whitespace-nowrap text-zinc-500">
+                  <Td className="whitespace-nowrap text-ink-500">
                     {r.current ? (
                       <>
-                        <div className="text-zinc-700">{r.current.decidedBy ?? 'Legal'}</div>
+                        <div className="text-ink-700">{r.current.decidedBy ?? 'Legal'}</div>
                         <div className="text-xs">{formatDate(r.current.decidedAt)}</div>
                       </>
                     ) : (
@@ -133,16 +133,20 @@ function HighlightedText({ text, highlights }: { text: string; highlights: RuleC
   let at = 0;
   for (const [i, h] of highlights.entries()) {
     if (h.start > at) parts.push(text.slice(at, h.start));
-    const cls = h.kind === 'quote' ? 'rounded bg-emerald-100 px-0.5 text-emerald-900 ring-1 ring-emerald-300' : h.kind === 'value' ? 'rounded bg-amber-100 px-0.5 text-amber-900' : 'font-semibold text-indigo-700';
+    const part = text.slice(h.start, h.end);
     parts.push(
-      <mark key={i} className={cx('bg-transparent', cls)}>
-        {text.slice(h.start, h.end)}
-      </mark>
+      h.kind === 'quote' ? (
+        <mark key={i}>{part}</mark>
+      ) : (
+        <span key={i} className={h.kind === 'value' ? 'underline decoration-2 underline-offset-4' : 'font-semibold'}>
+          {part}
+        </span>
+      )
     );
     at = h.end;
   }
   parts.push(text.slice(at));
-  return <p className="whitespace-pre-wrap text-[0.92rem] leading-relaxed text-zinc-800">{parts}</p>;
+  return <p className="whitespace-pre-wrap font-legal text-[1.12rem] leading-relaxed text-ink-900">{parts}</p>;
 }
 
 export function NewRulePage() {
@@ -230,12 +234,12 @@ export function NewRulePage() {
   if (!can(workspace.role, 'editRules')) return <Notice tone="amber">Only Legal can create and approve rules.</Notice>;
   return (
     <>
-      <Link to="/app/rules" className="mb-4 inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900">
+      <Link to="/app/rules" className="mb-4 inline-flex items-center gap-1 text-sm text-ink-500 hover:text-ink-900">
         <ArrowLeft className="size-4" /> Rules
       </Link>
       <PageHeader title={baseRule ? `New version of ${baseRule.key}` : 'New rule'} description="Paste a clause. LexCompiler reads the obligation and shows what it would enforce. Nothing applies until you approve it." />
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-6">
+        <div className="flex flex-col gap-6 lg:col-span-6">
           <Card title="Clause" description="From a contract, an addendum or a regulation, in English or Bangla.">
             <div className="space-y-4">
               {!baseRule && (
@@ -251,15 +255,14 @@ export function NewRulePage() {
                         setCard(null);
                         setCategory(null);
                       }}
-                      className="cursor-pointer rounded-full border border-zinc-200 px-2.5 py-1 text-xs text-zinc-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                      className="cursor-pointer rounded-md border border-ink-300 px-3 py-1.5 text-sm text-ink-800 hover:border-ink-400 hover:bg-ink-50"
                     >
-                      <FileText className="mr-1 inline size-3" aria-hidden />
                       {e.label}
                     </button>
                   ))}
                 </div>
               )}
-              <Textarea aria-label="Clause text" rows={9} value={text} onChange={(e) => setText(e.target.value)} placeholder="All personal data … must be purged within 72 hours …" />
+              <Textarea aria-label="Clause text" className="font-legal text-[1.05rem]" rows={9} value={text} onChange={(e) => setText(e.target.value)} placeholder="All personal data … must be purged within 72 hours …" />
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Title" htmlFor="title">
                   <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Retention and tenant keys" />
@@ -269,19 +272,19 @@ export function NewRulePage() {
                 </Field>
               </div>
               <div className="flex justify-end">
-                <Button variant="primary" icon={<Sparkles className="size-4" />} loading={busy === 'analyze'} disabled={!text.trim()} onClick={() => analyze(null)}>
+                <Button variant="primary" loading={busy === 'analyze'} disabled={!text.trim()} onClick={() => analyze(null)}>
                   Read the clause
                 </Button>
               </div>
             </div>
           </Card>
           {card && (
-            <Card title="Source, as read">
+            <Card title="Source, as read" className="order-first">
               <HighlightedText text={text} highlights={card.highlights} />
-              <div className="mt-4 flex flex-wrap gap-3 text-xs text-zinc-500">
-                <span><mark className="rounded bg-emerald-100 px-1 text-emerald-900 ring-1 ring-emerald-300">quote</mark> verified quote</span>
-                <span><mark className="rounded bg-amber-100 px-1 text-amber-900">72 hours</mark> values</span>
-                <span className="font-semibold text-indigo-700">must</span> obligation words
+              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-1 border-t border-ink-200 pt-3 text-sm text-ink-600">
+                <span><mark>Highlighted</mark> the quote the value came from</span>
+                <span><span className="underline decoration-2 underline-offset-4">Underlined</span> values</span>
+                <span><span className="font-semibold">Bold</span> obligation words</span>
               </div>
             </Card>
           )}
@@ -291,7 +294,7 @@ export function NewRulePage() {
           {error && <div className="mb-4"><ErrorNote>{error}</ErrorNote></div>}
           {!card ? (
             <Card>
-              <EmptyState icon={<Scale className="size-5" />} title="The rule card appears here" description="Category, the value it enforces, what it requires in plain language, and the code that would fail today." />
+              <EmptyState title="The rule card appears here" description="Category, the value it enforces, what it requires in plain language, and the code that would fail today." />
             </Card>
           ) : (
             <Card
@@ -300,7 +303,7 @@ export function NewRulePage() {
               actions={
                 card.ai.status === 'ok' ? (
                   <Badge tone="violet" title={`${card.ai.tokens} tokens · ${(card.ai.latencyMs / 1000).toFixed(1)} s`}>
-                    <Sparkles className="size-3" /> {card.ai.model}
+                    Read by {card.ai.model}
                   </Badge>
                 ) : card.ai.mode === 'off' ? (
                   <Badge tone="gray">AI off</Badge>
@@ -321,12 +324,12 @@ export function NewRulePage() {
                 </Field>
 
                 {field ? (
-                  <div className="rounded-xl border border-zinc-200 bg-zinc-50/60 p-4">
-                    <div className="text-sm font-medium text-zinc-800">{FIELD_LABEL[field] ?? 'Value'}</div>
+                  <div className="rounded-md bg-ink-50 p-5">
+                    <div className="text-sm font-semibold text-ink-800">{FIELD_LABEL[field] ?? 'Value'}</div>
                     <div className="mt-2 flex items-center gap-2">
-                      <Input aria-label={FIELD_LABEL[field]} type="number" step="any" min="0" value={value} onChange={(e) => setValue(e.target.value)} className="w-36 text-base font-semibold" />
-                      <span className="text-sm text-zinc-500">{fieldUnit(field)}</span>
-                      {numeric !== null && Number.isFinite(numeric) && field !== 'minAiConfidenceThreshold' && numeric >= 48 && numeric % 24 === 0 && <span className="text-sm text-zinc-500">({numeric / 24} days)</span>}
+                      <Input aria-label={FIELD_LABEL[field]} type="number" step="any" min="0" value={value} onChange={(e) => setValue(e.target.value)} className="w-32 text-xl font-semibold" />
+                      <span className="text-sm text-ink-500">{fieldUnit(field)}</span>
+                      {numeric !== null && Number.isFinite(numeric) && field !== 'minAiConfidenceThreshold' && numeric >= 48 && numeric % 24 === 0 && <span className="text-sm text-ink-500">({numeric / 24} days)</span>}
                     </div>
                     <div className="mt-3 text-sm">
                       {changedByLegal ? (
@@ -357,44 +360,44 @@ export function NewRulePage() {
                     </div>
                   </div>
                 ) : needsRegions ? null : (
-                  <p className="text-sm text-zinc-500">This category has no number to set.</p>
+                  <p className="text-sm text-ink-500">This category has no number to set.</p>
                 )}
 
                 {needsRegions && (
-                  <div className="rounded-xl border border-zinc-200 bg-zinc-50/60 p-4">
-                    <div className="text-sm font-medium text-zinc-800">Allowed regions</div>
+                  <div className="rounded-md bg-ink-50 p-5">
+                    <div className="text-sm font-semibold text-ink-800">Allowed regions</div>
                     <div className="mt-2">
                       <Input aria-label="Allowed regions" value={regions} onChange={(e) => setRegions(e.target.value)} placeholder="eu-central-1, eu-west-1" />
                     </div>
-                    <p className="mt-2 text-sm text-zinc-600">Comma-separated region ids. Personal data may only be stored or sent in these regions; a region the clause does not name is never assumed.</p>
+                    <p className="mt-2 text-sm text-ink-600">Comma-separated region ids. Personal data may only be stored or sent in these regions; a region the clause does not name is never assumed.</p>
                   </div>
                 )}
 
                 <div>
-                  <div className="text-sm font-medium text-zinc-800">What it requires</div>
-                  <p className="mt-1 rounded-lg border-l-2 border-indigo-300 bg-indigo-50/50 px-3 py-2 text-sm text-zinc-800">{card.plainReading}</p>
+                  <div className="text-sm font-semibold text-ink-800">What it requires</div>
+                  <p className="mt-1 text-lg leading-relaxed text-ink-900">{card.plainReading}</p>
                 </div>
 
                 <div>
-                  <div className="text-sm font-medium text-zinc-800">If you approve it today</div>
+                  <div className="text-sm font-semibold text-ink-800">If you approve it today</div>
                   {card.impact.length === 0 ? (
-                    <p className="mt-1 text-sm text-zinc-500">No scanned repository to preview against yet.</p>
+                    <p className="mt-1 text-sm text-ink-500">No scanned repository to preview against yet.</p>
                   ) : (
                     card.impact.map((i) => (
-                      <div key={i.repoId} className="mt-2 rounded-lg border border-zinc-200 p-3">
+                      <div key={i.repoId} className="mt-2 rounded-lg border border-ink-200 p-3">
                         <div className="flex items-center justify-between gap-2 text-sm">
-                          <span className="font-medium text-zinc-800">{i.repoFullName}</span>
+                          <span className="font-medium text-ink-800">{i.repoFullName}</span>
                           {i.failing > 0 ? <Badge tone="red" dot>{i.failing} place{i.failing === 1 ? '' : 's'} would fail</Badge> : <Badge tone="green" dot>Already compliant</Badge>}
                         </div>
                         {i.locations.slice(0, 4).map((l, n) => (
-                          <div key={n} className="mt-2 text-xs text-zinc-600">
-                            <span className="font-mono text-zinc-800">
+                          <div key={n} className="mt-2 text-xs text-ink-600">
+                            <span className="font-mono text-ink-900">
                               {l.filePath}:{l.line}
                             </span>{' '}
                             {l.explanation}
                           </div>
                         ))}
-                        <div className="mt-2 text-xs text-zinc-500">Existing findings on the default branch are reported, not blocking. Only pull requests that add one are blocked.</div>
+                        <div className="mt-2 text-xs text-ink-500">Existing findings on the default branch are reported, not blocking. Only pull requests that add one are blocked.</div>
                       </div>
                     ))
                   )}
@@ -412,15 +415,15 @@ export function NewRulePage() {
                   <Input id="effective" type="date" value={effective} onChange={(e) => setEffective(e.target.value)} className="w-48" />
                 </Field>
 
-                <details className="group rounded-lg border border-zinc-200">
-                  <summary className="cursor-pointer select-none px-3 py-2 text-sm text-zinc-600">Formal policy (SMT-LIB2 and Rego)</summary>
+                <details className="group rounded-md border border-ink-200">
+                  <summary className="cursor-pointer select-none px-4 py-2.5 text-sm font-semibold text-ink-700">Formal policy (SMT-LIB2 and Rego)</summary>
                   <div className="space-y-3 p-3 pt-0">
                     <CodeBlock label="SMT-LIB2, proved with Z3" code={card.compiled.smtLib2} />
                     <CodeBlock label="Open Policy Agent (Rego)" code={card.compiled.rego} />
                   </div>
                 </details>
 
-                <div className="flex flex-wrap justify-end gap-2 border-t border-zinc-100 pt-4">
+                <div className="flex flex-wrap justify-end gap-2 border-t border-ink-100 pt-4">
                   <Button loading={busy === 'draft'} disabled={valueMissing || busy !== null} onClick={() => save(false)}>
                     Save draft
                   </Button>
@@ -448,7 +451,7 @@ export function RuleDetailPage({ ruleId }: { ruleId: string }) {
   const editor = can(workspace.role, 'editRules');
   if (error) return <ErrorNote>{error}</ErrorNote>;
   if (!data) return <Spinner />;
-  if (!rule) return <EmptyState title="Rule not found" action={<Link to="/app/rules" className="text-sm font-medium text-indigo-600">All rules</Link>} />;
+  if (!rule) return <EmptyState title="Rule not found" action={<Link to="/app/rules" className="text-sm font-medium text-brand-600">All rules</Link>} />;
   const act = async (path: string, body: unknown, message: string) => {
     setBusy(true);
     try {
@@ -465,16 +468,15 @@ export function RuleDetailPage({ ruleId }: { ruleId: string }) {
   };
   return (
     <>
-      <Link to="/app/rules" className="mb-4 inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900">
+      <Link to="/app/rules" className="mb-4 inline-flex items-center gap-1 text-sm text-ink-500 hover:text-ink-900">
         <ArrowLeft className="size-4" /> Rules
       </Link>
       <PageHeader
         title={
-          <span className="flex items-center gap-2.5">
-            <RuleKey>{rule.key}</RuleKey> {rule.title}
+          <span className="flex items-baseline gap-3">
+            <span className="whitespace-nowrap text-ink-500">{rule.key}</span> {rule.title}
           </span>
         }
-        description={(rule.current ?? rule.latest).requires}
         actions={
           editor && (
             <>
@@ -501,7 +503,7 @@ export function RuleDetailPage({ ruleId }: { ruleId: string }) {
             }
             description={
               v.decidedAt
-                ? `${v.status === 'rejected' ? 'Rejected' : 'Approved'} by ${v.decidedBy ?? 'Legal'} on ${formatDate(v.decidedAt, true)}${v.effectiveFrom && v.status === 'approved' ? ` · in effect from ${formatDate(v.effectiveFrom)}` : ''}`
+                ? `${v.status === 'rejected' ? 'Rejected' : 'Approved'} by ${v.decidedBy ?? 'Legal'} on ${formatDate(v.decidedAt, true)}${v.effectiveFrom && v.status === 'approved' ? `, in effect from ${formatDate(v.effectiveFrom)}` : ''}`
                 : `Drafted by ${v.createdBy ?? 'Legal'} on ${formatDate(v.createdAt, true)}`
             }
             actions={
@@ -518,28 +520,27 @@ export function RuleDetailPage({ ruleId }: { ruleId: string }) {
               )
             }
           >
-            <div className="grid gap-5 lg:grid-cols-2">
+            <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[1.15fr_1fr]">
               <div>
-                <div className="text-xs font-medium uppercase tracking-wide text-zinc-500">Source · {v.citation}</div>
-                <blockquote className="mt-1.5 border-l-2 border-zinc-200 pl-3 text-sm leading-relaxed text-zinc-700">{v.sourceText}</blockquote>
+                <h3 className="text-sm font-semibold text-ink-600">{v.citation || 'Source'}</h3>
+                <Clause className="mt-2" text={v.sourceText} quote={(v.answers as { ai?: { quote?: string | null } } | null)?.ai?.quote} />
               </div>
               <div className="space-y-3 text-sm">
                 <div>
-                  <div className="text-xs font-medium uppercase tracking-wide text-zinc-500">{v.categoryLabel}</div>
-                  <p className="mt-1.5 text-zinc-800">{v.requires}</p>
+                  <h3 className="text-sm font-semibold text-ink-600">{v.categoryLabel}</h3>
+                  <p className="mt-2 text-lg leading-relaxed text-ink-900">{v.requires}</p>
                 </div>
                 {v.answers && (v.answers as { ai?: { model?: string; status?: string; value?: number } }).ai?.model && (
-                  <p className="flex gap-2 text-zinc-600">
-                    <Sparkles className="mt-0.5 size-4 shrink-0 text-violet-500" />
+                  <p className="text-ink-600">
                     Drafted with {(v.answers as { ai: { model: string } }).ai.model}; {(v.answers as { confirmed?: string }).confirmed === 'confirmed' ? 'its reading was confirmed by the parser before approval.' : 'Legal set the value.'}
                   </p>
                 )}
-                {v.note && <p className="text-zinc-600">Note: {v.note}</p>}
-                <div className="font-mono text-xs text-zinc-500">clause sha256 {v.clauseSha256.slice(0, 16)}…</div>
+                {v.note && <p className="text-ink-600">Note: {v.note}</p>}
+                <p className="text-ink-600">Clause fingerprint <Mono>{v.clauseSha256.slice(0, 16)}</Mono></p>
               </div>
             </div>
-            <details className="mt-4 rounded-lg border border-zinc-200">
-              <summary className="cursor-pointer select-none px-3 py-2 text-sm text-zinc-600">Formal policy (SMT-LIB2 and Rego)</summary>
+            <details className="mt-6 rounded-md border border-ink-200">
+              <summary className="cursor-pointer select-none px-4 py-2.5 text-sm font-semibold text-ink-700">Formal policy (SMT-LIB2 and Rego)</summary>
               <div className="grid gap-3 p-3 pt-0 lg:grid-cols-2">
                 <CodeBlock label="SMT-LIB2" code={v.smtLib2} />
                 <CodeBlock label="Rego" code={v.rego} />

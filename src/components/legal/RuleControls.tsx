@@ -7,9 +7,9 @@ export function EffectiveDateControl({ ruleKey, version, effectiveFrom, busy, on
   const [date, setDate] = useState(effectiveFrom.slice(0, 10));
   return (
     <span className="inline-flex flex-wrap items-center gap-1 text-xs">
-      <span className="text-amber-300">takes effect {effectiveFrom.slice(0, 10)}</span>
-      <input type="date" aria-label={`New effective date for ${ruleKey} v${version}`} className="bg-[#0B101B] border border-zinc-700 rounded px-1" value={date} onChange={(e) => setDate(e.target.value)} />
-      <button type="button" disabled={busy || !date} onClick={() => onMove(`${date}T00:00:00.000Z`)} className="rounded bg-zinc-700 hover:bg-zinc-800 text-white px-2 py-0.5 disabled:opacity-50">
+      <span className="text-amber-800">takes effect {effectiveFrom.slice(0, 10)}</span>
+      <input type="date" aria-label={`New effective date for ${ruleKey} v${version}`} className="bg-white border border-ink-200 rounded px-1" value={date} onChange={(e) => setDate(e.target.value)} />
+      <button type="button" disabled={busy || !date} onClick={() => onMove(`${date}T00:00:00.000Z`)} className="rounded-md border border-ink-300 bg-white font-semibold text-ink-900 hover:border-ink-400 hover:bg-ink-50 px-2 py-0.5 disabled:opacity-50">
         Move date of {ruleKey} v{version}
       </button>
     </span>
@@ -22,13 +22,13 @@ export function RescopeControl({ ruleKey, counterparties, busy, onRescope }: { r
   const [ids, setIds] = useState<string[]>([]);
   if (!open) {
     return (
-      <button type="button" disabled={busy} onClick={() => setOpen(true)} className="rounded bg-zinc-700 hover:bg-zinc-800 text-white px-2 py-0.5 text-xs disabled:opacity-50">
+      <button type="button" disabled={busy} onClick={() => setOpen(true)} className="rounded-md border border-ink-300 bg-white font-semibold text-ink-900 hover:border-ink-400 hover:bg-ink-50 px-3 py-1.5 text-sm disabled:opacity-50">
         Change scope of {ruleKey}
       </button>
     );
   }
   return (
-    <fieldset className="text-xs space-y-1 border border-zinc-800 rounded p-2">
+    <fieldset className="text-xs space-y-1 border border-ink-200 rounded p-2">
       <legend>Scope of the new {ruleKey} draft</legend>
       {counterparties.map((c) => (
         <label key={c.id} className="flex items-center gap-2">
@@ -43,7 +43,7 @@ export function RescopeControl({ ruleKey, counterparties, busy, onRescope }: { r
           onRescope(ids.length ? { counterpartyIds: ids } : { all: true });
           setOpen(false);
         }}
-        className="rounded bg-sky-700 hover:bg-sky-800 text-white px-2 py-0.5 disabled:opacity-50"
+        className="rounded-md bg-brand-700 font-semibold hover:bg-brand-800 text-white px-2 py-0.5 disabled:opacity-50"
       >
         {ids.length ? `Draft ${ruleKey} for these counterparties` : `Draft ${ruleKey} for the whole workspace`}
       </button>

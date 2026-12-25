@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bot, KeyRound, ShieldCheck } from 'lucide-react';
+import { KeyRound } from 'lucide-react';
 import { api, formatDate, timeAgo, useApi } from '../api';
 import { useSession } from '../ProductApp';
 import { Badge, Button, Card, CodeBlock, CopyButton, EmptyState, Field, Input, Mono, Notice, PageHeader, Select, Table, Td, Th, cx, useToast } from '../ui';
@@ -86,9 +86,9 @@ export function AssistantsPage() {
   return (
     <>
       <PageHeader title="Coding assistants" description="Connect Kiro, Claude Code, Cursor or any MCP client. Your assistant checks code against the rules Legal approved before you push, and gets the same answer as the pull-request check." />
-      <div className="grid gap-6 lg:grid-cols-5">
-        <div className="space-y-6 lg:col-span-3">
-          <Card title="1. Create your access token" description={`Personal to you (${me.name ?? me.email}) and this workspace. It acts with your role, and expires.`}>
+      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[1fr_20rem]">
+        <div className="min-w-0 space-y-8">
+          <Card title="Step 1: create your access token" description={`Personal to you (${me.name ?? me.email}) and this workspace. It acts with your role, and expires.`}>
             <div className="flex flex-wrap items-end gap-3">
               <div className="min-w-48 flex-1">
                 <Field label="Name" htmlFor="token-name">
@@ -102,7 +102,7 @@ export function AssistantsPage() {
                   <option value="90">90 days</option>
                 </Select>
               </Field>
-              <Button variant="primary" icon={<KeyRound className="size-4" />} loading={busy} disabled={!name.trim()} onClick={create}>
+              <Button variant="primary" loading={busy} disabled={!name.trim()} onClick={create}>
                 Create token
               </Button>
             </div>
@@ -111,7 +111,7 @@ export function AssistantsPage() {
                 <Notice tone="green" icon={<KeyRound className="size-4" />}>
                   <div className="font-medium">Copy your token now. LexCompiler stores only a hash, so it can't show it again.</div>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <Mono className="break-all rounded bg-white px-2 py-1 text-zinc-800 ring-1 ring-emerald-200">{fresh.token}</Mono>
+                    <Mono className="break-all rounded bg-white px-2 py-1 text-ink-800 ring-1 ring-emerald-200">{fresh.token}</Mono>
                     <CopyButton text={fresh.token} />
                   </div>
                 </Notice>
@@ -119,7 +119,7 @@ export function AssistantsPage() {
             )}
           </Card>
 
-          <Card title="2. Add LexCompiler to your assistant" description="Set the token as an environment variable, then add the server.">
+          <Card title="Step 2: add LexCompiler to your assistant" description="Set the token as an environment variable, then add the server.">
             <div className="space-y-4">
               <CodeBlock label="Shell profile (~/.bashrc, ~/.zshrc)" code={`export LEXCOMPILER_TOKEN=${fresh?.token ?? 'lexc_pat_…'}`} />
               <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Assistant">
@@ -130,14 +130,14 @@ export function AssistantsPage() {
                     role="tab"
                     aria-selected={client === c.id}
                     onClick={() => setClient(c.id)}
-                    className={cx('cursor-pointer rounded-lg px-2.5 py-1 text-sm font-medium', client === c.id ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:bg-zinc-100')}
+                    className={cx('cursor-pointer rounded-md border px-3 py-1.5 text-sm font-semibold', client === c.id ? 'border-brand-700 bg-brand-50 text-brand-800' : 'border-ink-300 text-ink-700 hover:bg-ink-50')}
                   >
                     {c.label}
                   </button>
                 ))}
               </div>
               <CodeBlock label={s.label} code={s.code} />
-              <p className="text-sm text-zinc-500">{s.note}</p>
+              <p className="text-sm text-ink-500">{s.note}</p>
               <Notice tone="gray">
                 Then ask your assistant: <em>“Check my changes with LexCompiler before I commit.”</em> Server: <Mono>{url}</Mono> (Streamable HTTP).
               </Notice>
@@ -146,24 +146,24 @@ export function AssistantsPage() {
 
           <Card title="Recent assistant activity" description="Calls from coding assistants in this workspace. File contents are never stored." padded={false}>
             {!calls.data?.length ? (
-              <EmptyState icon={<Bot className="size-5" />} title="No calls yet" description="Once an assistant is connected, each tool call shows here." />
+              <EmptyState title="No calls yet" description="Once an assistant is connected, each tool call shows here." />
             ) : (
               <Table head={<><Th>Who</Th><Th>Tool</Th><Th>Result</Th><Th className="text-right">When</Th></>}>
                 {calls.data.map((c) => (
                   <tr key={c.id}>
                     <Td>
-                      <div className="text-zinc-900">{c.userName}</div>
-                      <div className="text-xs text-zinc-500">{c.client ?? 'MCP client'}</div>
+                      <div className="text-ink-900">{c.userName}</div>
+                      <div className="text-xs text-ink-500">{c.client ?? 'MCP client'}</div>
                     </Td>
                     <Td>
-                      <Mono className="text-zinc-800">{c.tool}</Mono>
-                      {c.repo && <div className="text-xs text-zinc-500">{c.repo}</div>}
+                      <Mono className="text-ink-800">{c.tool}</Mono>
+                      {c.repo && <div className="text-xs text-ink-500">{c.repo}</div>}
                     </Td>
-                    <Td className="text-zinc-600">
+                    <Td className="text-ink-600">
                       {c.outcome === 'ok' ? c.summary : <span className="text-rose-700">{c.summary}</span>}
-                      <div className="text-xs text-zinc-500">{c.durationMs} ms</div>
+                      <div className="text-xs text-ink-500">{c.durationMs} ms</div>
                     </Td>
-                    <Td className="whitespace-nowrap text-right text-xs text-zinc-500">{timeAgo(c.createdAt)}</Td>
+                    <Td className="whitespace-nowrap text-right text-xs text-ink-500">{timeAgo(c.createdAt)}</Td>
                   </tr>
                 ))}
               </Table>
@@ -171,35 +171,36 @@ export function AssistantsPage() {
           </Card>
         </div>
 
-        <div className="space-y-6 lg:col-span-2">
-          <Card title="Tools your assistant gets">
-            <ul className="space-y-3">
+        <div className="space-y-10">
+          <section>
+            <h2 className="text-lg font-semibold text-ink-900">Tools your assistant gets</h2>
+            <ul className="mt-4 space-y-4">
               {TOOLS.map(([t, d]) => (
                 <li key={t}>
-                  <Mono className="font-semibold text-zinc-900">{t}</Mono>
-                  <p className="mt-0.5 text-sm text-zinc-600">{d}</p>
+                  <Mono className="font-semibold text-ink-900">{t}</Mono>
+                  <p className="mt-0.5 text-sm leading-relaxed text-ink-600">{d}</p>
                 </li>
               ))}
             </ul>
-            <p className="mt-4 flex gap-2 border-t border-zinc-100 pt-4 text-sm text-zinc-500">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-600" /> No tool can approve rules or exceptions, change rules, or see another workspace.
+            <p className="mt-5 border-t border-ink-200 pt-4 text-sm leading-relaxed text-ink-800">
+              No tool can approve rules or exceptions, change rules, or see another workspace.
             </p>
-          </Card>
-          <Card title={everyone ? 'Workspace tokens' : 'Your tokens'} padded={false}>
+          </section>
+          <section>
+            <h2 className="text-lg font-semibold text-ink-900">{everyone ? 'Workspace tokens' : 'Your tokens'}</h2>
             {!tokens.data?.tokens.length ? (
-              <EmptyState title="No tokens yet" />
+              <p className="mt-2 text-sm text-ink-600">No tokens yet.</p>
             ) : (
-              <ul className="divide-y divide-zinc-100">
+              <ul className="mt-2 divide-y divide-ink-200 border-y border-ink-200">
                 {tokens.data.tokens.map((t) => (
-                  <li key={t.id} className="flex items-start gap-3 px-5 py-3">
-                    <KeyRound className="mt-0.5 size-4 text-zinc-400" />
+                  <li key={t.id} className="flex items-start gap-3 py-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="truncate text-sm font-medium text-zinc-900">{t.name}</span>
+                        <span className="truncate text-sm font-medium text-ink-900">{t.name}</span>
                         {t.status === 'active' ? <Badge tone="green">Active</Badge> : <Badge tone="gray">{t.status}</Badge>}
                       </div>
-                      <div className="mt-0.5 text-xs text-zinc-500">
-                        {t.hint ? `…${t.hint} · ` : ''}{everyone && t.userName ? `${t.userName} · ` : ''}{t.lastUsedAt ? `used ${timeAgo(t.lastUsedAt)}${t.lastClient ? ` by ${t.lastClient}` : ''}` : 'never used'} · expires {formatDate(t.expiresAt)}
+                      <div className="mt-0.5 text-sm text-ink-600">
+                        {everyone && t.userName ? `${t.userName}, ` : ''}{t.lastUsedAt ? `used ${timeAgo(t.lastUsedAt)}${t.lastClient ? ` by ${t.lastClient}` : ''}` : 'never used'}, expires {formatDate(t.expiresAt)}
                       </div>
                     </div>
                     {t.status === 'active' && (
@@ -211,7 +212,7 @@ export function AssistantsPage() {
                 ))}
               </ul>
             )}
-          </Card>
+          </section>
         </div>
       </div>
     </>

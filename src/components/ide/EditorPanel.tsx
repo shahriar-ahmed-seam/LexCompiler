@@ -19,13 +19,13 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({ file, onSave }) => {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label htmlFor={editorId} className="text-xs font-mono text-slate-300">
-          Editing live disk file: <strong className="text-indigo-300">target-repo/{file.path}</strong>
+        <label htmlFor={editorId} className="text-xs font-mono text-ink-700">
+          Editing live disk file: <strong className="text-brand-700">target-repo/{file.path}</strong>
         </label>
         <button
           type="button"
           onClick={() => onSave(file.path, withFileEol(code))}
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-mono font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-semibold bg-brand-700 hover:bg-brand-800 text-white cursor-pointer"
         >
           <Save className="w-3.5 h-3.5" aria-hidden="true" />
           Save Commit & Re-Run AST + Z3 Prover
@@ -37,7 +37,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({ file, onSave }) => {
         onChange={(e) => setCode(e.target.value)}
         rows={15}
         spellCheck={false}
-        className="w-full rounded-lg bg-[#05070C] border border-slate-700 focus:border-indigo-400 p-3 font-mono text-xs text-slate-100 leading-relaxed"
+        className="w-full rounded-lg bg-ink-50 border border-ink-200 focus:border-brand-300 p-3 text-xs text-ink-900 leading-relaxed"
       />
     </div>
   );

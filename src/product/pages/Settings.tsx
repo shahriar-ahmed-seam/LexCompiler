@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Cloud, Cpu, ExternalLink, PowerOff } from 'lucide-react';
 import { api, timeAgo, useApi } from '../api';
 import { useSession } from '../ProductApp';
-import { Avatar, Badge, Button, Card, EmptyState, Field, Input, Mono, Notice, PageHeader, Select, Spinner, Table, Tabs, Td, Th, cx, useToast } from '../ui';
+import { Badge, Button, Card, EmptyState, Field, Input, Mono, Notice, PageHeader, Select, Spinner, Table, Tabs, Td, Th, cx, useToast } from '../ui';
 import { can, ROLE_LABEL, type Role } from '../types';
 import { WebhooksPanel } from '../WebhooksPanel';
 
@@ -41,15 +41,15 @@ function Meter({ label, used, limit, hint }: { label: string; used: number; limi
   return (
     <div>
       <div className="flex items-baseline justify-between text-sm">
-        <span className="font-medium text-zinc-800">{label}</span>
-        <span className="text-zinc-500">
+        <span className="font-medium text-ink-800">{label}</span>
+        <span className="text-ink-500">
           {used.toLocaleString()} / {limit.toLocaleString()}
         </span>
       </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-100">
-        <div className={cx('h-full rounded-full', pct > 85 ? 'bg-amber-500' : 'bg-indigo-500')} style={{ width: `${pct}%` }} />
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink-100">
+        <div className={cx('h-full rounded-full', pct > 85 ? 'bg-amber-500' : 'bg-brand-600')} style={{ width: `${pct}%` }} />
       </div>
-      {hint && <div className="mt-1 text-xs text-zinc-500">{hint}</div>}
+      {hint && <div className="mt-1 text-xs text-ink-500">{hint}</div>}
     </div>
   );
 }
@@ -106,18 +106,13 @@ function Members() {
           {data.members.map((m) => (
             <tr key={m.userId}>
               <Td>
-                <div className="flex items-center gap-3">
-                  <Avatar name={m.name ?? m.email} />
-                  <div>
-                    <div className="font-medium text-zinc-900">{m.name ?? m.email}</div>
-                    <div className="text-xs text-zinc-500">{m.email}</div>
-                  </div>
-                </div>
+                <div className="text-[0.94rem] font-semibold text-ink-900">{m.name ?? m.email}</div>
+                <div className="text-ink-600">{m.email}</div>
               </Td>
               <Td>
-                <Badge tone={m.role === 'legal' ? 'violet' : m.role === 'owner' ? 'indigo' : m.role === 'engineer' ? 'blue' : 'gray'}>{ROLE_LABEL[m.role]}</Badge>
+                <span className="font-semibold text-ink-900">{ROLE_LABEL[m.role]}</span>
               </Td>
-              <Td className="text-zinc-600">
+              <Td className="text-ink-600">
                 {m.role === 'owner' && 'Connect repositories, manage members, set AI, share evidence'}
                 {m.role === 'legal' && 'Approve rules, decide exceptions, share evidence'}
                 {m.role === 'engineer' && 'Run checks, request exceptions, connect a coding assistant'}
@@ -148,7 +143,7 @@ function Members() {
               Send invitation
             </Button>
           </div>
-          {data.invitations.filter((i) => !i.acceptedAt).length > 0 && <div className="mt-4 text-sm text-zinc-500">Pending: {data.invitations.filter((i) => !i.acceptedAt).map((i) => `${i.email} (${ROLE_LABEL[i.role]})`).join(', ')}</div>}
+          {data.invitations.filter((i) => !i.acceptedAt).length > 0 && <div className="mt-4 text-sm text-ink-500">Pending: {data.invitations.filter((i) => !i.acceptedAt).map((i) => `${i.email} (${ROLE_LABEL[i.role]})`).join(', ')}</div>}
         </Card>
       )}
     </div>
@@ -194,13 +189,13 @@ function AiSettings() {
               type="button"
               disabled={!owner || (o.id === 'cloud' && !o.model)}
               onClick={() => setMode(o.id)}
-              className={cx('rounded-xl border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60', mode === o.id ? 'border-indigo-500 bg-indigo-50/50 ring-3 ring-indigo-500/10' : 'cursor-pointer border-zinc-200 hover:border-zinc-300')}
+              className={cx('rounded-lg border p-5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60', mode === o.id ? 'border-brand-700 bg-brand-50 ring-1 ring-brand-700' : 'cursor-pointer border-ink-200 hover:border-ink-300')}
             >
-              <div className="flex items-center gap-2 font-medium text-zinc-900">
+              <div className="flex items-center gap-2 text-lg font-semibold text-ink-900">
                 {o.icon} {o.title}
               </div>
-              <p className="mt-1.5 text-sm text-zinc-600">{o.body}</p>
-              {o.id !== 'off' && <div className="mt-2 font-mono text-xs text-zinc-500">{o.model ?? 'No model configured on the server'}</div>}
+              <p className="mt-1.5 text-sm text-ink-600">{o.body}</p>
+              {o.id !== 'off' && <div className="mt-3 break-words text-sm text-ink-600">{o.model ?? 'No model configured on the server'}</div>}
             </button>
           ))}
         </div>
@@ -213,7 +208,7 @@ function AiSettings() {
               Save
             </Button>
           ) : (
-            <span className="pb-2 text-sm text-zinc-500">Only the workspace owner can change this.</span>
+            <span className="pb-2 text-sm text-ink-500">Only the workspace owner can change this.</span>
           )}
         </div>
       </Card>
@@ -224,15 +219,15 @@ function AiSettings() {
           <Table head={<><Th>Task</Th><Th>Model</Th><Th>Tokens</Th><Th>Latency</Th><Th>Result</Th><Th className="text-right">When</Th></>}>
             {calls.data.map((c) => (
               <tr key={c.id}>
-                <Td className="font-medium text-zinc-900">{c.task}</Td>
+                <Td className="font-medium text-ink-900">{c.task}</Td>
                 <Td>
                   <Mono>{c.model}</Mono>
-                  <div className="text-xs text-zinc-500">{c.endpointHost}</div>
+                  <div className="text-xs text-ink-500">{c.endpointHost}</div>
                 </Td>
                 <Td>{(c.inputTokens + c.outputTokens).toLocaleString()}</Td>
                 <Td>{(c.latencyMs / 1000).toFixed(1)} s</Td>
                 <Td>{c.outcome === 'ok' ? <Badge tone="green">ok</Badge> : <Badge tone="amber">{c.outcome}</Badge>}</Td>
-                <Td className="whitespace-nowrap text-right text-xs text-zinc-500">{timeAgo(c.createdAt)}</Td>
+                <Td className="whitespace-nowrap text-right text-xs text-ink-500">{timeAgo(c.createdAt)}</Td>
               </tr>
             ))}
           </Table>
@@ -264,16 +259,16 @@ function GitHub() {
       ) : (
         installs.data.map((i) => (
           <div key={i.installationId}>
-            <div className="text-sm text-zinc-500">
-              Installed on <span className="font-medium text-zinc-800">{i.accountLogin}</span> ({i.accountType}) · installation {i.installationId}
+            <div className="text-sm text-ink-500">
+              Installed on <span className="font-medium text-ink-800">{i.accountLogin}</span> ({i.accountType}), installation {i.installationId}
             </div>
-            <ul className="mt-3 divide-y divide-zinc-100 rounded-lg border border-zinc-200">
+            <ul className="mt-3 divide-y divide-ink-100 rounded-lg border border-ink-200">
               {i.repos.map((r) => (
                 <li key={r.id} className="flex items-center justify-between px-4 py-2.5 text-sm">
-                  <a href={`https://github.com/${r.fullName}`} target="_blank" rel="noreferrer" className="font-medium text-zinc-900 hover:text-indigo-600">
+                  <a href={`https://github.com/${r.fullName}`} target="_blank" rel="noreferrer" className="font-medium text-ink-900 hover:text-brand-600">
                     {r.fullName}
                   </a>
-                  <span className="text-zinc-500">
+                  <span className="text-ink-500">
                     default branch <Mono>{r.defaultBranch}</Mono>
                   </span>
                 </li>
@@ -298,22 +293,22 @@ function Plan() {
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <Card className="lg:col-span-1">
-        <div className="text-sm text-zinc-500">Current plan</div>
-        <div className="mt-1 flex items-center gap-2 text-2xl font-semibold tracking-tight text-zinc-900">
-          {data.planLabel} <Badge tone="indigo">Active</Badge>
+        <div className="text-sm text-ink-500">Current plan</div>
+        <div className="mt-1 text-2xl font-semibold tracking-tight text-ink-900">
+          {data.planLabel}
         </div>
-        <p className="mt-2 text-sm text-zinc-600">The pilot includes every feature: GitHub checks, the rule workspace, exceptions, signed evidence and the coding-assistant server.</p>
-        <p className="mt-4 text-xs text-zinc-500">Workspace {workspace.name}</p>
+        <p className="mt-2 text-sm text-ink-600">The pilot includes every feature: GitHub checks, the rule workspace, exceptions, signed evidence and the coding-assistant server.</p>
+        <p className="mt-4 text-xs text-ink-500">Workspace {workspace.name}</p>
       </Card>
       <Card title="Usage" className="lg:col-span-2">
         <div className="grid gap-6 sm:grid-cols-2">
           <Meter label="Seats" used={data.seats.used} limit={data.seats.limit} />
           <Meter label="Repositories" used={data.repos.used} limit={data.repos.limit} />
-          <Meter label="AI tokens today" used={data.ai.today} limit={data.ai.dailyBudget} hint={`${data.ai.month.toLocaleString()} this month in ${data.ai.callsMonth} calls · AI ${data.ai.mode}`} />
+          <Meter label="AI tokens today" used={data.ai.today} limit={data.ai.dailyBudget} hint={`${data.ai.month.toLocaleString()} this month in ${data.ai.callsMonth} calls, AI ${data.ai.mode}`} />
           <div className="space-y-1 text-sm">
-            <div className="font-medium text-zinc-800">This month</div>
-            <div className="text-zinc-600">{data.assistantCalls.month} coding-assistant calls ({data.assistantCalls.today} today)</div>
-            <div className="text-zinc-600">{data.evidenceRecords} signed evidence records</div>
+            <div className="font-medium text-ink-800">This month</div>
+            <div className="text-ink-600">{data.assistantCalls.month} coding-assistant calls ({data.assistantCalls.today} today)</div>
+            <div className="text-ink-600">{data.evidenceRecords} signed evidence records</div>
           </div>
         </div>
       </Card>
