@@ -30,7 +30,8 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/dist-server ./dist-server
 COPY target-repo ./target-repo
 COPY integrations ./integrations
-RUN mkdir -p /app/data && chown -R node:node /app/data /app/target-repo
+# A new named volume takes its owner from the image, so the backups folder must exist and be ours.
+RUN mkdir -p /app/data /app/backups && chown -R node:node /app/data /app/backups /app/target-repo
 
 USER node
 EXPOSE 3001
