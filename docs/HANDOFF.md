@@ -9,7 +9,7 @@ This file covers where the work stands, how to run the demo, the demo-video scri
 ## Live showcase server (December 25, 2026): start here
 
 - **The site is live:** https://lexcompiler.35-154-120-57.sslip.io, on AWS in Mumbai. `docs/DEPLOY.md`, "The showcase server", has how to reset, update and stop it, and what it costs.
-- **The script for showing it:** `docs/submission/SHOWCASE_SCRIPT.md` (six minutes, a three-minute version, fallbacks and likely questions).
+- **The script for showing it:** `docs/submission/SHOWCASE_SCRIPT.md` (step by step, for anyone on the team: what to open, click and say, how to present it again without a reset, and likely questions).
 - **Tested on the live site:** the four sign-ins, the AI clause reading, rule approval, the pull request turning red and then green after an exception, the share link with signature checking in a browser, an assistant token with the six MCP tools, and an agent-crew run (`PATCH_VERIFIED`, 12 s).
 - **Two bugs the first deploy exposed, both fixed:**
   - with password sign-in, `/login` reloaded itself forever, because the browser client sent signed-out visitors to the sign-in page even from that page (`src/apiClient.ts`);

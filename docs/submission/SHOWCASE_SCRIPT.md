@@ -1,115 +1,133 @@
-# LexCompiler showcase script
+# How to present LexCompiler
 
-About six minutes, plus questions. There is a three-minute version near the end.
+For whoever presents. You need a laptop, the internet and the passwords. You don't need Shakil, Shakil's laptop, or any code. Everything runs on our server and on GitHub.
 
-- **Live site:** https://lexcompiler.35-154-120-57.sslip.io
-- **Demo pull request:** https://github.com/MRSHAKILS/finhealth-core-platform/pull/6
-- **Passwords:** in `data/aws/demo-accounts.txt` on Shakil's laptop. It is not in Git; share it privately.
+It takes about six minutes. There is a three-minute version near the end.
 
-## The story in one sentence
+**The story in one sentence:** a hospital's contract says patient data must be deleted within 72 hours; a lawyer approves that rule in plain language, and seconds later the engineers' code change fails, with proof.
 
-A hospital's contract says patient data must be deleted within 72 hours. A lawyer approves that rule in plain language, and one minute later the engineers' pull request fails, with proof.
+## What you need
 
-## Before you start (10 minutes earlier)
+| | |
+|---|---|
+| The site | https://lexcompiler.35-154-120-57.sslip.io |
+| The code change (pull request) | https://github.com/MRSHAKILS/finhealth-core-platform/pull/6/checks |
+| Passwords | Ask Shakil. They are not in this file, because it is public |
+| Backup video (2:35) | `docs/video/lexcompiler-demo.mp4`. Download it before you leave home |
+| Backup internet | A phone hotspot |
 
-1. Reset the demo: run the reset command in `docs/DEPLOY.md`, "The showcase server". It leaves three rules approved and the 72-hour rule for you to approve live.
-2. Wait a minute, then open the pull request. Its check must be **green**: "No new findings".
-3. Open four windows and sign in before anyone watches. Use separate browser profiles, because one browser holds only one sign-in.
+The server turns itself off on **December 26 at 11:59 PM** Bangladesh time.
 
-| Window | Who | Page |
+## Set up, 15 minutes before
+
+One browser can hold only one sign-in, so use **two different browsers**, for example Chrome and Edge.
+
+| Window | Open this | Sign in as |
 |---|---|---|
-| A | Nusrat, Head of Legal: `nusrat@finhealth.example` | `/app/rules` |
-| B | GitHub, no sign-in needed | the demo pull request |
-| C | Tanvir, engineer: `tanvir@finhealth.example` | `/app/checks` |
-| D | Private window, no account | empty, for the auditor |
+| **1. Chrome, "the lawyer"** | https://lexcompiler.35-154-120-57.sslip.io/app/rules | `nusrat@finhealth.example` |
+| **2. Chrome, second tab, "GitHub"** | https://github.com/MRSHAKILS/finhealth-core-platform/pull/6/checks | no sign-in |
+| **3. Edge, "the engineer"** | https://lexcompiler.35-154-120-57.sslip.io/app/checks | `tanvir@finhealth.example` |
+| **4. Edge, InPrivate window, "the auditor"** | leave it empty | no sign-in |
 
-4. In window A, open **Engine console** (`/lab`) once so it is warm, then go back to **Rules**.
-5. Set the browser zoom to 125% and turn off notifications.
+Then check three things:
 
-## The script
+1. **Window 1 shows three rules in effect, and none about retention.** If a retention rule is in effect, do "Present it again" below first.
+2. **In window 3, the newest row for pull request #6 says Passing.**
+3. The site also opens on your phone's internet, in case the venue's Wi-Fi blocks it.
 
-### 1. The problem (0:00 to 0:40), window A on Rules
+Set the zoom to 125%, turn off notifications, and plug in the charger. **Don't approve the retention rule before you present.**
 
-**Say:** "FinHealth is a health and lending startup. Its lawyers sign contracts, and its engineers ship code every day. Nobody can check by hand that the code still keeps the promises in the contracts. LexCompiler does that check on every pull request, and it proves the answer."
+## Present it
 
-**Show:** the three rules already in effect.
+### Step 1. The problem (40 seconds)
 
-### 2. The lawyer writes a rule (0:40 to 1:50), window A
+- **Open:** window 1, the **Rules** page.
+- **Say:** "FinHealth is a health and lending startup. Its lawyers sign contracts, and its engineers change code every day. Nobody can check by hand that the code still keeps every promise in those contracts. LexCompiler checks it on every code change, and it proves the answer."
+- **Point at:** the three rules already in effect.
 
-**Do:** **New rule**, choose the example **Klinikum Spree DPA §4.2**, then **Read the clause**.
+### Step 2. The lawyer adds a rule (70 seconds)
 
-**Say:** "Nusrat is the Head of Legal. She pastes a clause from a hospital's contract. The AI reads 72 hours, but we don't trust the AI alone. The value counts only if the quote is really in the clause and our own parser reads the same number."
+- **Click:** **New rule**, then the example **Klinikum Spree DPA §4.2**, then **Read the clause**. Wait about two seconds.
+- **Say:** "Nusrat is the Head of Legal. This clause is from a hospital's contract. The AI read 72 hours. But we don't trust the AI alone: the number counts only if the quote is really in the clause, and our own parser reads the same number."
+- **Point at:** the green text that starts with "Confirmed", then "What it requires" in plain English.
+- **Click:** **Formal policy (SMT-LIB2 and Rego)** to open it for a moment.
+- **Say:** "This is the same clause as formal logic. The lawyer never has to read it. The Z3 theorem prover does."
+- **Click:** **Approve and enforce**.
+- **Say:** "Remember, nobody has touched the code."
 
-**Show:** the highlighted quote and the confirmed value of 72 hours. Open the SMT-LIB2 section for two seconds.
+### Step 3. The code change fails (60 seconds)
 
-**Say:** "This is the same clause as formal logic. The lawyer never has to look at it, but the Z3 theorem prover does."
+- **Open:** window 3, **Checks**. It updates by itself. In about 10 seconds, a new row for pull request #6 appears at the top: **Failing**.
+- **Click:** that row.
+- **Say:** "The lawyer approved a rule, and the engineers' open code change just failed. This new loan endpoint takes a phone number and a national ID, and doesn't encrypt them with the customer's own key. It names the rule, the file and the line."
+- **Point at:** **New findings (1)**, then **Existing findings**.
+- **Say:** "Older problems are listed separately, so engineers are blocked only for what they add."
+- **Open:** window 2 and refresh. Click **LexCompiler 1305**, then **LexCompiler / compliance**.
+- **Say:** "This is the same result on GitHub, on a real repository, where engineers already work."
 
-**Do:** **Approve and enforce**.
+### Step 4. The engineer asks, the lawyer decides (70 seconds)
 
-### 3. The pull request fails (1:50 to 2:50), window B
+- **Open:** window 3. **Click:** **Request exception**. **Type:** `The encryption client ships next sprint. No real customers until then.` **Click:** **Send to Legal**.
+- **Say:** "Sometimes a problem is acceptable for a short time. The engineer can ask, but can't approve. The server enforces that."
+- **Open:** window 1, **Exceptions**. **Click:** **Approve**, then **30 days**. **Type:** `Approved until the encryption client ships.` **Click:** **Approve exception**.
+- **Open:** window 3, **Checks**. In about 10 seconds, a new row at the top says **Passing**.
+- **Say:** "It passes now, but only for 30 days. Then it fails again by itself."
 
-**Do:** refresh the pull request. The check turns red in under a minute: **1 new finding (R-4)**. Open **Details**.
+### Step 5. The auditor checks for herself (60 seconds)
 
-**Say, while it runs:** "Nobody touched the code. The lawyer approved a rule, and every open pull request is being checked against it now."
+- **Open:** window 1, **Evidence**. **Click:** **Create share link**, then **Create link**. Copy the link from the green box.
+- **Open:** window 4 and paste the link. **Click:** **Verify signatures in this browser**.
+- **Say:** "Lena is the hospital's security officer. She has no account. Every approval, check and exception is signed and linked to the one before it. Her own browser is checking those signatures now. If anyone had changed one record, this would fail."
+- **Point at:** the green line that says "unbroken chain".
 
-**Say, when it is red:** "The new loan endpoint takes a phone number and a national ID, and it has no tenant-specific encryption. The check names the file, the line and the rule. The six older problems on main are listed separately, so engineers are blocked only for what they add."
+### Step 6. What is underneath (30 seconds)
 
-### 4. The engineer asks, Legal decides (2:50 to 4:10), windows C and A
+- **Open:** window 3, **Checks**, then the **Agent runs** tab. **Click:** **Show steps**.
+- **Say:** "Behind this, six AI agents work in a chain. They read new regulations, compile the rules, search the code, and prepare a fix. But an agent's fix is accepted only when Z3 proves it. AI suggests. Math decides."
 
-**Do, window C:** **Checks**, open the failed pull request check, **Request exception**. Type: "The encryption client ships next sprint. No real applicants until then."
+### Step 7. Close (20 seconds)
 
-**Say:** "Sometimes a finding is acceptable for now. The engineer can ask, but can't approve it. That is enforced by the server, not by a hidden button."
+- **Say:** "Laws change, and code changes every day. LexCompiler keeps them in step, in English and Bangla, with proof instead of opinion. We are Shahriar Ahmed Seam and Shakil Ahmed. Thank you."
 
-**Do, window A:** **Exceptions**. Pick a date 30 days ahead, type a reason, approve.
+## Present it again, for the next judges
 
-**Do, window B:** refresh. The check is green again, and the bot's comments say who approved it and until when.
+You can do this in the app, with no commands and without Shakil:
 
-**Say:** "It ends by itself after 30 days. Then the check fails again."
+1. In window 1, open **Rules** and click the retention rule you approved.
+2. Click **Retire**.
+3. Wait about 10 seconds. In window 3, the newest row for pull request #6 says **Passing** again.
+4. Start from step 1.
 
-### 5. The auditor checks for herself (4:10 to 5:10), windows A and D
-
-**Do, window A:** **Evidence**, create a share link, copy it. **Window D:** paste it, then press **Verify signatures in this browser**.
-
-**Say:** "Lena is the hospital's security officer. She has no account. Every approval, check and exception is signed and chained to the one before it. Her own browser is checking the signatures now. If anyone changed one record, this would fail."
-
-**Show:** the green line, "signed headers in an unbroken chain".
-
-### 6. What is underneath (5:10 to 5:40), window A
-
-**Do:** **Engine console**, then the MCP and agents tab.
-
-**Say:** "Behind this are six agents working in a chain, six MCP servers we built, retrieval over the laws and the code, and the Z3 solver. The agents can suggest. Only a proof can pass a patch."
-
-### 7. Close (5:40 to 6:00)
-
-**Say:** "Laws change, and code changes every day. LexCompiler keeps them in step, in English and Bangla, and gives you proof instead of opinion. We are Shahriar Ahmed Seam and Shakil Ahmed. Thank you."
+The new rule gets the next number (R-5, then R-6). That is normal.
 
 ## Three-minute version
 
-Scenes 1, 2, 3 and 5, then the close. In scene 4's place, say: "An engineer can ask Legal for a time-limited exception, and that is recorded too."
+Do steps 1, 2, 3 and 7. After step 3, say: "An engineer can ask the lawyer for a time-limited exception, and an auditor can verify every decision without an account."
 
 ## If something goes wrong
 
 | Problem | What to do |
 |---|---|
-| The pull request check is slow | Keep talking about scene 3. In window C, **Checks** updates every few seconds and often shows it first |
-| The AI doesn't answer | The parser still reads 72 hours. Say: "The AI is optional. The parser and the prover do the work" |
-| GitHub is down | Use **Checks** in window C. It has the same findings |
-| The site is down | Play `docs/video/lexcompiler-demo.mp4`, which is 2:35 long |
-| You approved the rule too early | Run the reset command. It takes about a minute |
+| The site doesn't open | Switch to the phone hotspot. If it still doesn't open, play the video |
+| The AI gives no answer in step 2 | Continue. The parser still reads 72 hours. Say: "The AI is optional. The parser and the prover do the work" |
+| The check doesn't change after 30 seconds | Refresh the page. Keep talking about step 3 |
+| GitHub is slow | Skip window 2. Window 3 shows the same result |
+| "Sign in" appears again | You signed in as two people in one browser. Use two browsers |
+| Someone approved the rule too early | Do "Present it again" |
 
 ## Questions judges may ask
 
-- **"Is it legal advice?"** No. The built-in rules are illustrative and labelled so. A lawyer approves every rule.
-- **"What if the AI is wrong?"** It can't approve a rule or pass a check. A value needs its quote and the parser's agreement, and a patch needs a proof.
-- **"What does Z3 prove?"** That the facts we extract from the code satisfy, or break, the rule. It covers the rule types we support, not every possible law.
-- **"Which languages?"** SQL, Python and TypeScript code. Clauses in English and Bangla.
-- **"Does our code leave our servers?"** You can host it yourself. AI is off by default for each workspace, and can run locally.
-- **"Is this live?"** Yes: it runs on AWS in Mumbai. The approvals and checks you saw happened on a real GitHub repository.
-- **"Local models?"** They run on our laptop with Ollama. The showcase server doesn't run them, so don't open the local-model screen on it.
+- **Is this legal advice?** No. The built-in rules are examples. A lawyer approves every rule.
+- **What if the AI is wrong?** It can't approve a rule or pass a check. Its number needs the quote and the parser's agreement, and a fix needs a proof.
+- **What does Z3 prove?** That the facts we read from the code satisfy the rule, or break it. It covers the kinds of rule we support, not every law.
+- **Which languages?** SQL, Python and TypeScript code. Contracts in English and Bangla.
+- **Does our code leave our servers?** You can host it yourself. AI is off by default, and it can run on your own machine.
+- **Is this real?** Yes. The site runs on AWS, and the checks run on a real GitHub repository. FinHealth and its people are a made-up company for the demo.
+- **Who would pay for it?** Companies that handle health, money or personal data and must prove they follow contracts and laws.
 
-## Don't say
+## Don't say, and don't open
 
-- "It guarantees compliance." It proves specific rules on specific code.
-- "The AI proves it." Z3 does.
-- "Any law." Name the supported rule types if asked.
+- Don't say "it guarantees compliance". It proves specific rules on specific code.
+- Don't say "the AI proves it". Z3 does.
+- Don't open **Engine console** while presenting. It loads slowly, and its local AI models aren't on this server.
+- Don't show the passwords on the shared screen.
