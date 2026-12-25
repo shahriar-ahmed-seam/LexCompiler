@@ -100,6 +100,45 @@ Never put a server on the internet before? The whole thing is: rent a small Linu
     then set `OLLAMA_HOST=http://ollama:11434` in `deploy/.env.production` and restart. The other agents and all deterministic features run without it.
 11. **Updating later:** `cd LexCompiler && git pull`, then the same `docker compose … up -d --build` line. Data survives in the volumes; a dated backup appears in the backups volume once a day.
 
+## The showcase server
+
+Deployed on December 25, 2026, with the steps above.
+
+| | |
+|---|---|
+| Site | https://lexcompiler.35-154-120-57.sslip.io (`sslip.io` turns a name with an IP in it into that IP, so no domain was needed) |
+| AWS | EC2 `i-010e46db60fa7189a`, t3.large, 30 GB, region `ap-south-1` (Mumbai), Elastic IP 35.154.120.57 |
+| Cost | About $2 to $2.50 a day while running. Stopped, the disk and the IP still cost about $0.20 a day |
+| SSH | `ssh -i ~/.ssh/lexcompiler-aws ubuntu@35.154.120.57`. The key is on Shakil's laptop; port 22 is open only to that laptop's internet provider block (security group `lexcompiler-showcase`) |
+| GitHub | App "LexCompiler 1305" on MRSHAKILS/finhealth-core-platform; the demo is pull request #6 |
+| Not on it | Ollama. The local-model screens say unavailable |
+
+**Reset the demo** before each showing. It archives the workspace, keeps the passwords and starts again with three approved rules:
+
+```bash
+ssh -i ~/.ssh/lexcompiler-aws ubuntu@35.154.120.57 docker exec deploy-lexcompiler-1 node dist-server/server/cli/seed-demo.js --fresh --demo --engineer-github MRSHAKILS
+```
+
+**Update it** after a merge:
+
+```bash
+ssh -i ~/.ssh/lexcompiler-aws ubuntu@35.154.120.57 'cd LexCompiler && git pull && docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.production up -d --build'
+```
+
+**Stop and start it** to save credits. The address stays the same:
+
+```bash
+aws ec2 stop-instances --region ap-south-1 --instance-ids i-010e46db60fa7189a
+```
+
+```bash
+aws ec2 start-instances --region ap-south-1 --instance-ids i-010e46db60fa7189a
+```
+
+**The App's webhook URL** should be `https://lexcompiler.35-154-120-57.sslip.io/api/github/webhooks` (GitHub: Settings, Developer settings, GitHub Apps, LexCompiler 1305). Without it, approving a rule still checks open pull requests, but a new push, a new pull request or GitHub's own "Request exception" button doesn't reach the server.
+
+**If SSH or the site times out from one network only,** the network may have no route to that address. The first Elastic IP, in 3.6.0.0/16, was unreachable from the laptop's provider and was replaced.
+
 ## Before anyone else uses it
 
 - [ ] HTTPS only: `LEXCOMPILER_PUBLIC_URL` starts with `https://` and `LEXCOMPILER_TRUST_PROXY` is set. `curl -I http://<domain>/` redirects (Caddy, 308); responses carry `Strict-Transport-Security`.

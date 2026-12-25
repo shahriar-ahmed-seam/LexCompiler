@@ -1,10 +1,19 @@
 # LexCompiler handoff
 
-Updated October 30, 2026, after PR #40. Judging is on **December 26, 2026**.
+Updated December 25, 2026. Judging is on **December 26, 2026**.
 
 **Current priority:** make the 6-agent crew in `AGENTS.md` real. Don't trim the claims in `AGENTS.md` or the README; build toward them. Where the work stands and what's left is in [The agent crew](#the-agent-crew).
 
 This file covers where the work stands, how to run the demo, the demo-video script, and what's next. The full plan is in `docs/PRODUCT_GUIDE.md`: section 4 has the build phases, section 5 covers AI, RAG and MCP, and section 7 has the schedule.
+
+## Live showcase server (December 25, 2026): start here
+
+- **The site is live:** https://lexcompiler.35-154-120-57.sslip.io, on AWS in Mumbai. `docs/DEPLOY.md`, "The showcase server", has how to reset, update and stop it, and what it costs.
+- **The script for showing it:** `docs/submission/SHOWCASE_SCRIPT.md` (six minutes, a three-minute version, fallbacks and likely questions).
+- **Tested on the live site:** the four sign-ins, the AI clause reading, rule approval, the pull request turning red and then green after an exception, the share link with signature checking in a browser, an assistant token with the six MCP tools, and an agent-crew run (`PATCH_VERIFIED`, 12 s).
+- **Two bugs the first deploy exposed, both fixed:**
+  - with password sign-in, `/login` reloaded itself forever, because the browser client sent signed-out visitors to the sign-in page even from that page (`src/apiClient.ts`);
+  - backups failed with `EACCES`, because the image didn't create `/app/backups` for the `node` user (`Dockerfile`).
 
 ## Latest work (November 8, 2026)
 
