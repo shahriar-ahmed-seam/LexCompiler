@@ -52,6 +52,8 @@ export function installApiClient(): void {
     // OIDC sign-in: the server names its login endpoint; the session cookie does the rest.
     const body = (await res.clone().json().catch(() => null)) as { loginUrl?: string } | null;
     if (body?.loginUrl) {
+      // The sign-in page asks who is signed in too; redirecting it to itself would reload it forever.
+      if (window.location.pathname === '/login') return res;
       const returnTo = `${window.location.pathname}${window.location.search}`;
       window.location.assign(`${body.loginUrl}?returnTo=${encodeURIComponent(returnTo)}`);
       return res;
