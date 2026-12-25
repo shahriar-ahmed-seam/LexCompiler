@@ -107,8 +107,8 @@ Deployed on December 25, 2026, with the steps above.
 | | |
 |---|---|
 | Site | https://lexcompiler.35-154-120-57.sslip.io (`sslip.io` turns a name with an IP in it into that IP, so no domain was needed) |
-| AWS | EC2 `i-010e46db60fa7189a`, t3.large, 30 GB, region `ap-south-1` (Mumbai), Elastic IP 35.154.120.57 |
-| Cost | About $2 to $2.50 a day while running. Stopped, the disk and the IP still cost about $0.20 a day |
+| AWS | EC2 `i-010e46db60fa7189a`, t3.medium, 30 GB, region `ap-south-1` (Mumbai), Elastic IP 35.154.120.57 |
+| Cost | About $1.30 a day while running. Stopped, the disk and the IP still cost about $0.20 a day. It was tested at this size: 40 requests at once, the engine console, and a crew run in 7 s |
 | SSH | `ssh -i ~/.ssh/lexcompiler-aws ubuntu@35.154.120.57`. The key is on Shakil's laptop; port 22 is open only to that laptop's internet provider block (security group `lexcompiler-showcase`) |
 | GitHub | App "LexCompiler 1305" on MRSHAKILS/finhealth-core-platform; the demo is pull request #6 |
 | Not on it | Ollama. The local-model screens say unavailable |
