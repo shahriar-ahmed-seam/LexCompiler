@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
-import { FileText, Scale, Upload } from 'lucide-react';
+import { FileText, Upload } from 'lucide-react';
+import { TopBar } from '../../product/dark/TopBar';
 import { SharesPanel } from './SharesPanel';
 import { ChangesPanel } from './ChangesPanel';
 import { AgentCrewPanel } from './AgentCrewPanel';
@@ -108,34 +109,34 @@ function ExceptionRequestCard({ request, busy, onDecide }: { request: ExceptionR
   const where = request.filePath ? `${request.filePath}:${request.startLine ?? 1}` : request.pathGlob ?? '';
   const by = request.requestedBy.startsWith('github:') ? `@${request.requestedBy.slice(7)} on GitHub` : request.requestedFrom === 'assistant' ? 'a coding assistant' : 'the dashboard';
   return (
-    <li className="rounded border border-zinc-800 p-2 text-sm space-y-2" aria-label={`Exception request for ${request.ruleKey} at ${where}`}>
+    <li className="rounded-lg border border-ink-200 bg-white p-4 text-sm space-y-2" aria-label={`Exception request for ${request.ruleKey} at ${where}`}>
       <p>
-        <span className="font-semibold">{request.ruleKey}</span> <span className="font-mono text-xs">{where}</span>
-        {request.repoName && <span className="text-zinc-400"> in {request.repoName}</span>}
-        {request.prNumber !== null && <span className="text-zinc-400"> (pull request #{request.prNumber})</span>}
+        <span className="font-semibold">{request.ruleKey}</span> <span className="text-xs">{where}</span>
+        {request.repoName && <span className="text-ink-600"> in {request.repoName}</span>}
+        {request.prNumber !== null && <span className="text-ink-600"> (pull request #{request.prNumber})</span>}
       </p>
-      {request.message && <p className="text-xs text-zinc-300">{request.message}</p>}
-      <p className="text-xs text-zinc-400">
+      {request.message && <p className="text-sm text-ink-700">{request.message}</p>}
+      <p className="text-sm text-ink-600">
         Requested from {by}: {request.reason}
       </p>
       <div className="flex flex-wrap items-end gap-2">
-        <label className="text-xs text-zinc-300">
+        <label className="text-sm text-ink-700">
           Reason for the decision
-          <input className="mt-1 block bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 text-sm w-72" value={note} onChange={(e) => setNote(e.target.value)} />
+          <input className="mt-1 block rounded-md border border-ink-300 bg-white px-3 py-2 text-sm w-72" value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
-        <label className="text-xs text-zinc-300">
+        <label className="text-sm text-ink-700">
           Waived until
-          <input type="date" className="mt-1 block bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 text-sm" value={until} onChange={(e) => setUntil(e.target.value)} />
+          <input type="date" className="mt-1 block rounded-md border border-ink-300 bg-white px-3 py-2 text-sm" value={until} onChange={(e) => setUntil(e.target.value)} />
         </label>
         <button
           type="button"
           disabled={busy || !note.trim() || !until}
           onClick={() => onDecide(true, note, new Date(`${until}T23:59:59Z`).toISOString())}
-          className="rounded bg-emerald-700 hover:bg-emerald-800 text-white px-2 py-1 disabled:opacity-50"
+          className="rounded-md bg-emerald-700 font-semibold hover:bg-emerald-800 text-white px-2 py-1 disabled:opacity-50"
         >
           Approve exception
         </button>
-        <button type="button" disabled={busy} onClick={() => onDecide(false, note, '')} className="rounded bg-rose-700 hover:bg-rose-800 text-white px-2 py-1 disabled:opacity-50">
+        <button type="button" disabled={busy} onClick={() => onDecide(false, note, '')} className="rounded-md border border-ink-300 bg-white font-semibold text-rose-700 hover:border-rose-300 hover:bg-rose-50 px-2 py-1 disabled:opacity-50">
           Reject exception
         </button>
       </div>
@@ -159,8 +160,8 @@ const fileToBase64 = (file: File) =>
   });
 
 const MARK: Record<Highlight['kind'], string> = {
-  value: 'bg-amber-900 text-amber-100 rounded px-0.5',
-  keyword: 'bg-sky-950 text-sky-200 rounded px-0.5',
+  value: 'bg-amber-50 text-amber-800 rounded px-0.5',
+  keyword: 'bg-sky-50 text-sky-800 rounded px-0.5',
   normative: 'underline decoration-emerald-400 decoration-2 underline-offset-2',
 };
 
@@ -382,13 +383,11 @@ export function LegalWorkspace() {
   const canEdit = ws && ['legal', 'admin'].includes(ws.role);
 
   return (
-    <div className="min-h-screen bg-[#050609] text-zinc-100 p-6">
-      <header className="flex flex-wrap items-center gap-4 mb-6">
-        <Scale className="w-6 h-6 text-amber-300" aria-hidden />
-        <h1 className="text-xl font-semibold">Lawyer&apos;s workspace</h1>
-        <label className="text-sm text-zinc-300 flex items-center gap-2">
+    <div className="min-h-screen bg-ink-50 text-ink-900">
+      <TopBar>
+        <label className="ml-auto flex items-center gap-2">
           Workspace
-          <select aria-label="Workspace" className="bg-[#0B101B] border border-zinc-700 rounded px-2 py-1" value={workspaceId} onChange={(e) => setWorkspaceId(e.target.value)}>
+          <select aria-label="Workspace" className="rounded-md bg-white px-2 py-1.5 text-ink-900" value={workspaceId} onChange={(e) => setWorkspaceId(e.target.value)}>
             {workspaces.map((w) => (
               <option key={w.id} value={w.id}>
                 {w.name} ({w.role})
@@ -396,57 +395,56 @@ export function LegalWorkspace() {
             ))}
           </select>
         </label>
-        <a className="text-sm text-sky-300 underline ml-auto" href="/lab">
-          Back to the demo dashboard
-        </a>
-      </header>
+      </TopBar>
+      <div className="px-5 py-8 sm:px-8">
+      <h1 className="mb-8 text-[1.9rem] font-semibold tracking-tight">Lawyer&apos;s workspace</h1>
 
       {message && (
-        <p role={message.kind === 'error' ? 'alert' : 'status'} className={`mb-4 rounded px-3 py-2 text-sm ${message.kind === 'error' ? 'bg-rose-950 text-rose-200' : 'bg-emerald-950 text-emerald-200'}`}>
+        <p role={message.kind === 'error' ? 'alert' : 'status'} className={`mb-4 rounded px-3 py-2 text-sm ${message.kind === 'error' ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-800'}`}>
           {message.text}
         </p>
       )}
 
       <div className="grid gap-6 lg:grid-cols-[18rem_1fr_1.4fr]">
         <section aria-labelledby="docs-heading" className="space-y-4">
-          <h2 id="docs-heading" className="text-sm font-semibold text-zinc-300 uppercase tracking-wide">
+          <h2 id="docs-heading" className="text-lg font-semibold text-ink-900">
             Documents
           </h2>
           <ul className="space-y-1">
             {documents.map((d) => (
               <li key={d.id}>
-                <button type="button" onClick={() => void openDocument(d.id)} aria-pressed={d.id === docId} className={`w-full text-left rounded px-2 py-1 text-sm flex items-center gap-2 ${d.id === docId ? 'bg-[#0D131F] text-white' : 'text-zinc-300 hover:text-white'}`}>
+                <button type="button" onClick={() => void openDocument(d.id)} aria-pressed={d.id === docId} className={`w-full text-left rounded px-2 py-1 text-sm flex items-center gap-2 ${d.id === docId ? 'bg-white text-ink-900' : 'text-ink-700 hover:text-ink-900'}`}>
                   <FileText className="w-4 h-4" aria-hidden />
-                  {d.title} <span className="text-zinc-400">({d.fileFormat})</span>
+                  {d.title} <span className="text-ink-600">({d.fileFormat})</span>
                 </button>
               </li>
             ))}
-            {documents.length === 0 && <li className="text-sm text-zinc-400">No documents yet.</li>}
+            {documents.length === 0 && <li className="text-sm text-ink-600">No documents yet.</li>}
           </ul>
           {canEdit && (
             <form
-              className="space-y-2 rounded border border-zinc-800 p-3"
+              className="space-y-2 rounded-lg border border-ink-200 bg-white p-4"
               aria-label="Upload a document"
               onSubmit={(e) => {
                 e.preventDefault();
                 void upload();
               }}
             >
-              <label className="block text-xs text-zinc-300">
+              <label className="block text-sm text-ink-700">
                 Title
-                <input className="mt-1 w-full bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 text-sm" value={upTitle} onChange={(e) => setUpTitle(e.target.value)} />
+                <input className="mt-1 w-full rounded-md border border-ink-300 bg-white px-3 py-2 text-sm" value={upTitle} onChange={(e) => setUpTitle(e.target.value)} />
               </label>
-              <label className="block text-xs text-zinc-300">
+              <label className="block text-sm text-ink-700">
                 Kind
-                <select className="mt-1 w-full bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 text-sm" value={upKind} onChange={(e) => setUpKind(e.target.value)}>
+                <select className="mt-1 w-full rounded-md border border-ink-300 bg-white px-3 py-2 text-sm" value={upKind} onChange={(e) => setUpKind(e.target.value)}>
                   <option value="contract">Contract</option>
                   <option value="regulation">Regulation</option>
                   <option value="policy">Policy</option>
                 </select>
               </label>
-              <label className="block text-xs text-zinc-300">
+              <label className="block text-sm text-ink-700">
                 Counterparty
-                <select className="mt-1 w-full bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 text-sm" value={upCounterparty} onChange={(e) => setUpCounterparty(e.target.value)}>
+                <select className="mt-1 w-full rounded-md border border-ink-300 bg-white px-3 py-2 text-sm" value={upCounterparty} onChange={(e) => setUpCounterparty(e.target.value)}>
                   <option value="">None</option>
                   {counterparties.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -455,31 +453,31 @@ export function LegalWorkspace() {
                   ))}
                 </select>
               </label>
-              <label className="block text-xs text-zinc-300">
+              <label className="block text-sm text-ink-700">
                 Language
-                <select className="mt-1 w-full bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 text-sm" value={upLanguage} onChange={(e) => setUpLanguage(e.target.value)}>
+                <select className="mt-1 w-full rounded-md border border-ink-300 bg-white px-3 py-2 text-sm" value={upLanguage} onChange={(e) => setUpLanguage(e.target.value)}>
                   <option value="en">English</option>
                   <option value="bn">Bangla</option>
                 </select>
               </label>
-              <label className="block text-xs text-zinc-300">
+              <label className="block text-sm text-ink-700">
                 File (PDF, Word or text, up to 3 MB)
                 <input type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" className="mt-1 block w-full text-xs" onChange={(e) => setUpFile(e.target.files?.[0] ?? null)} />
               </label>
-              <label className="block text-xs text-zinc-300">
+              <label className="block text-sm text-ink-700">
                 …or paste the text
-                <textarea className="mt-1 w-full bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 text-sm h-24" value={upText} onChange={(e) => setUpText(e.target.value)} />
+                <textarea className="mt-1 w-full rounded-md border border-ink-300 bg-white px-3 py-2 text-sm h-24" value={upText} onChange={(e) => setUpText(e.target.value)} />
               </label>
-              <button type="submit" disabled={busy || (!upFile && !upText.trim())} className="w-full rounded bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 text-sm flex items-center justify-center gap-2 disabled:opacity-50">
+              <button type="submit" disabled={busy || (!upFile && !upText.trim())} className="w-full rounded bg-brand-700 hover:bg-brand-800 text-white px-3 py-1.5 text-sm flex items-center justify-center gap-2 disabled:opacity-50">
                 <Upload className="w-4 h-4" aria-hidden /> Upload
               </button>
               {browserbase && (
-                <div className="space-y-2 border-t border-zinc-800 pt-2">
-                  <label className="block text-xs text-zinc-300">
+                <div className="space-y-2 border-t border-ink-200 pt-2">
+                  <label className="block text-sm text-ink-700">
                     …or import from a URL
-                    <input type="url" placeholder="https://" className="mt-1 w-full bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 text-sm" value={upUrl} onChange={(e) => setUpUrl(e.target.value)} />
+                    <input type="url" placeholder="https://" className="mt-1 w-full rounded-md border border-ink-300 bg-white px-3 py-2 text-sm" value={upUrl} onChange={(e) => setUpUrl(e.target.value)} />
                   </label>
-                  <button type="button" disabled={busy || !upUrl.trim()} onClick={() => void importFromUrl()} className="w-full rounded bg-zinc-700 hover:bg-zinc-800 text-white px-3 py-1.5 text-sm disabled:opacity-50">
+                  <button type="button" disabled={busy || !upUrl.trim()} onClick={() => void importFromUrl()} className="w-full rounded border border-ink-300 bg-white font-semibold text-ink-900 hover:border-ink-400 hover:bg-ink-50 px-3 py-1.5 text-sm disabled:opacity-50">
                     Import from URL
                   </button>
                 </div>
@@ -489,10 +487,10 @@ export function LegalWorkspace() {
         </section>
 
         <section aria-labelledby="clauses-heading">
-          <h2 id="clauses-heading" className="text-sm font-semibold text-zinc-300 uppercase tracking-wide mb-2">
+          <h2 id="clauses-heading" className="text-sm font-semibold text-ink-700 mb-2">
             Clauses
           </h2>
-          {docId === null && <p className="text-sm text-zinc-400">Open a document to see its clauses.</p>}
+          {docId === null && <p className="text-sm text-ink-600">Open a document to see its clauses.</p>}
           <ol className="space-y-2">
             {clauses.map((c) => (
               <li key={c.index}>
@@ -501,10 +499,10 @@ export function LegalWorkspace() {
                   onClick={() => pickClause(c)}
                   aria-pressed={clause?.index === c.index}
                   aria-label={`${c.number ? `Clause ${c.number}` : 'Preamble'}${c.normative ? '' : ' (not normative, skipped)'}`}
-                  className={`w-full text-left rounded border p-2 text-sm ${clause?.index === c.index ? 'border-amber-300 bg-[#0D131F]' : 'border-zinc-800'} ${c.normative ? 'text-zinc-100' : 'text-zinc-400'}`}
+                  className={`w-full text-left rounded border p-2 text-sm ${clause?.index === c.index ? 'border-amber-300 bg-white' : 'border-ink-200'} ${c.normative ? 'text-ink-900' : 'text-ink-600'}`}
                 >
-                  <span className="font-mono text-xs text-amber-300 mr-2">{c.number ?? '—'}</span>
-                  {c.normative ? <span className="text-xs text-emerald-400 mr-2">normative</span> : <span className="text-xs text-zinc-400 mr-2">skipped</span>}
+                  <span className="text-xs text-amber-800 mr-2">{c.number ?? '—'}</span>
+                  {c.normative ? <span className="text-xs text-emerald-800 mr-2">normative</span> : <span className="text-sm text-ink-600 mr-2">skipped</span>}
                   <span className="block mt-1 line-clamp-3" lang={/[ঀ-৿]/.test(c.text) ? 'bn' : undefined}>
                     {c.text}
                   </span>
@@ -515,21 +513,21 @@ export function LegalWorkspace() {
         </section>
 
         <section aria-labelledby="card-heading" className="space-y-4">
-          <h2 id="card-heading" className="text-sm font-semibold text-zinc-300 uppercase tracking-wide">
+          <h2 id="card-heading" className="text-lg font-semibold text-ink-900">
             Rule card
           </h2>
           {!card || !clause ? (
-            <p className="text-sm text-zinc-400">Pick a clause to draft a rule from it.</p>
+            <p className="text-sm text-ink-600">Pick a clause to draft a rule from it.</p>
           ) : (
-            <article aria-label="Rule card" className="rounded border border-zinc-800 bg-[#06090F] p-4 space-y-4">
+            <article aria-label="Rule card" className="rounded border border-ink-200 bg-ink-50 p-4 space-y-4">
               <blockquote className="text-sm leading-relaxed" lang={/[ঀ-৿]/.test(clause.text) ? 'bn' : undefined}>
                 <HighlightedText text={clause.text} highlights={card.highlights} />
               </blockquote>
               <div className="flex flex-wrap gap-3 items-end">
-                <label className="text-xs text-zinc-300">
+                <label className="text-sm text-ink-700">
                   Category
                   <select
-                    className="mt-1 block bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 text-sm"
+                    className="mt-1 block rounded-md border border-ink-300 bg-white px-3 py-2 text-sm"
                     value={category || card.category}
                     onChange={(e) => {
                       setCategory(e.target.value);
@@ -544,18 +542,18 @@ export function LegalWorkspace() {
                     ))}
                   </select>
                 </label>
-                {!card.categoryFromWording && <span className="text-xs text-amber-300">The wording names no category; check this one.</span>}
+                {!card.categoryFromWording && <span className="text-xs text-amber-800">The wording names no category; check this one.</span>}
               </div>
               <p className="text-sm">
-                <span className="text-zinc-400">Reads as: </span>
+                <span className="text-ink-600">Reads as: </span>
                 {card.plainReading}
               </p>
-              {card.ai && <p className="text-xs text-sky-300">Suggested by {card.ai.model} ({card.ai.checked.status === 'accepted' ? 'confirmed by the parser' : 'not confirmed, see the question'})</p>}
-              {card.aiNote && <p className="text-xs text-amber-300">{card.aiNote}</p>}
+              {card.ai && <p className="text-xs text-sky-800">Suggested by {card.ai.model} ({card.ai.checked.status === 'accepted' ? 'confirmed by the parser' : 'not confirmed, see the question'})</p>}
+              {card.aiNote && <p className="text-xs text-amber-800">{card.aiNote}</p>}
 
               {card.values.length > 0 && (
                 <fieldset className="space-y-2">
-                  <legend className="text-xs font-semibold text-zinc-300">Values</legend>
+                  <legend className="text-xs font-semibold text-ink-700">Values</legend>
                   {card.values.map((v) => (
                     <div key={v.field} className="text-sm">
                       <label className="flex flex-wrap items-center gap-2">
@@ -564,7 +562,7 @@ export function LegalWorkspace() {
                           <input type="checkbox" checked={Boolean(values[v.field] ?? v.value)} onChange={(e) => setValue(v.field, e.target.checked)} />
                         ) : v.field === 'allowedDataRegions' ? (
                           <input
-                            className="bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 w-64"
+                            className="rounded-md border border-ink-300 bg-white px-3 py-1.5 w-64"
                             placeholder="eu-central-1, eu-west-1"
                             defaultValue={Array.isArray(v.value) ? v.value.join(', ') : ''}
                             onBlur={(e) => setValue(v.field, e.target.value.split(',').map((s) => s.trim()).filter(Boolean))}
@@ -573,22 +571,22 @@ export function LegalWorkspace() {
                           <input
                             type="number"
                             step="any"
-                            className="bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 w-32"
+                            className="rounded-md border border-ink-300 bg-white px-3 py-1.5 w-32"
                             defaultValue={typeof v.value === 'number' ? v.value : ''}
                             key={`${v.field}-${String(v.value)}`}
                             onBlur={(e) => e.target.value && setValue(v.field, Number(e.target.value))}
                           />
                         )}
-                        <span className={`text-xs ${v.source === 'question' ? 'text-amber-300' : 'text-zinc-400'}`}>{SOURCE_LABEL[v.source]}</span>
+                        <span className={`text-xs ${v.source === 'question' ? 'text-amber-800' : 'text-ink-600'}`}>{SOURCE_LABEL[v.source]}</span>
                       </label>
-                      {v.question && <p className="text-xs text-amber-300 ml-56">{v.question}</p>}
+                      {v.question && <p className="text-xs text-amber-800 ml-56">{v.question}</p>}
                     </div>
                   ))}
                 </fieldset>
               )}
 
               <fieldset className="space-y-1">
-                <legend className="text-xs font-semibold text-zinc-300">Scope</legend>
+                <legend className="text-xs font-semibold text-ink-700">Scope</legend>
                 <label className="flex items-center gap-2 text-sm">
                   <input
                     type="checkbox"
@@ -618,19 +616,19 @@ export function LegalWorkspace() {
 
               {card.questions.length > 0 && (
                 <fieldset className="space-y-2">
-                  <legend className="text-xs font-semibold text-zinc-300">Questions</legend>
+                  <legend className="text-xs font-semibold text-ink-700">Questions</legend>
                   {card.questions.map((q) => (
                     <label key={q.id} className="block text-sm">
                       {q.text}
-                      <input className="mt-1 w-full bg-[#0B101B] border border-zinc-700 rounded px-2 py-1" value={answers[q.id] ?? ''} onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })} />
+                      <input className="mt-1 w-full rounded-md border border-ink-300 bg-white px-3 py-1.5" value={answers[q.id] ?? ''} onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })} />
                     </label>
                   ))}
                 </fieldset>
               )}
 
-              <div role="status" aria-label="Impact preview" className="text-sm rounded bg-[#0D131F] p-3">
+              <div role="status" aria-label="Impact preview" className="text-sm rounded bg-white p-3">
                 <p className="font-semibold">{totalFailures === 1 ? '1 place would fail' : `${totalFailures} places would fail`}</p>
-                <ul className="mt-1 text-xs text-zinc-300 space-y-0.5">
+                <ul className="mt-1 text-sm text-ink-700 space-y-0.5">
                   {card.impact.map((r) => (
                     <li key={r.repoId}>
                       {r.repoName}: {r.failures === null ? 'not scanned yet' : `${r.failures} (${r.places.map((p) => `${p.filePath}:${p.line}`).join(', ') || 'none'})`}
@@ -641,22 +639,22 @@ export function LegalWorkspace() {
               </div>
 
               <details>
-                <summary className="text-xs text-zinc-300 cursor-pointer">SMT-LIB2 and Rego</summary>
-                <pre className="mt-2 text-xs whitespace-pre-wrap text-zinc-300">{card.compiled.smtLib2}</pre>
-                <pre className="mt-2 text-xs whitespace-pre-wrap text-zinc-300">{card.compiled.rego}</pre>
+                <summary className="text-sm text-ink-700 cursor-pointer">SMT-LIB2 and Rego</summary>
+                <pre className="mt-2 text-xs whitespace-pre-wrap text-ink-700">{card.compiled.smtLib2}</pre>
+                <pre className="mt-2 text-xs whitespace-pre-wrap text-ink-700">{card.compiled.rego}</pre>
               </details>
 
               {canEdit && (
                 <div className="flex flex-wrap gap-3 items-end">
-                  <label className="text-xs text-zinc-300">
+                  <label className="text-sm text-ink-700">
                     Rule title
-                    <input className="mt-1 block bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 text-sm" value={title} placeholder={card.categoryLabel} onChange={(e) => setTitle(e.target.value)} />
+                    <input className="mt-1 block rounded-md border border-ink-300 bg-white px-3 py-2 text-sm" value={title} placeholder={card.categoryLabel} onChange={(e) => setTitle(e.target.value)} />
                   </label>
-                  <label className="text-xs text-zinc-300">
+                  <label className="text-sm text-ink-700">
                     Citation
-                    <input className="mt-1 block bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 text-sm" value={citation} onChange={(e) => setCitation(e.target.value)} />
+                    <input className="mt-1 block rounded-md border border-ink-300 bg-white px-3 py-2 text-sm" value={citation} onChange={(e) => setCitation(e.target.value)} />
                   </label>
-                  <button type="button" disabled={busy} onClick={() => void saveDraft()} className="rounded bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 text-sm disabled:opacity-50">
+                  <button type="button" disabled={busy} onClick={() => void saveDraft()} className="rounded-md bg-brand-700 font-semibold hover:bg-brand-800 text-white px-3 py-1.5 text-sm disabled:opacity-50">
                     Save as draft
                   </button>
                 </div>
@@ -665,17 +663,17 @@ export function LegalWorkspace() {
           )}
 
           <section aria-labelledby="inbox-heading">
-            <h2 id="inbox-heading" className="text-sm font-semibold text-zinc-300 uppercase tracking-wide mb-2">
+            <h2 id="inbox-heading" className="text-sm font-semibold text-ink-700 mb-2">
               Legal inbox ({inbox.exceptionRequests.length + inbox.ruleDrafts.length})
             </h2>
-            {inbox.exceptionRequests.length + inbox.ruleDrafts.length === 0 && <p className="text-sm text-zinc-400">Nothing waits for Legal.</p>}
-            {inbox.ruleDrafts.length > 0 && <p className="text-sm text-zinc-300 mb-2">Rules waiting for approval: {inbox.ruleDrafts.map((d) => `${d.ruleKey} v${d.version}`).join(', ')} (below).</p>}
+            {inbox.exceptionRequests.length + inbox.ruleDrafts.length === 0 && <p className="text-sm text-ink-600">Nothing waits for Legal.</p>}
+            {inbox.ruleDrafts.length > 0 && <p className="text-sm text-ink-700 mb-2">Rules waiting for approval: {inbox.ruleDrafts.map((d) => `${d.ruleKey} v${d.version}`).join(', ')} (below).</p>}
             <ul className="space-y-2">
               {inbox.exceptionRequests.map((e) =>
                 canEdit ? (
                   <ExceptionRequestCard key={e.id} request={e} busy={busy} onDecide={(approve, note, expiresAt) => void decideException(e, approve, note, expiresAt)} />
                 ) : (
-                  <li key={e.id} className="text-sm text-zinc-300">
+                  <li key={e.id} className="text-sm text-ink-700">
                     {e.ruleKey} {e.filePath ?? e.pathGlob}: waiting for Legal
                   </li>
                 )
@@ -684,18 +682,18 @@ export function LegalWorkspace() {
           </section>
 
           <section aria-labelledby="rules-heading">
-            <h2 id="rules-heading" className="text-sm font-semibold text-zinc-300 uppercase tracking-wide mb-2">
+            <h2 id="rules-heading" className="text-sm font-semibold text-ink-700 mb-2">
               Rules
             </h2>
             {canEdit && (
-              <label className="text-xs text-zinc-300 block mb-2">
+              <label className="text-sm text-ink-700 block mb-2">
                 Effective from (empty: when approved)
-                <input type="date" className="ml-2 bg-[#0B101B] border border-zinc-700 rounded px-2 py-1 text-sm" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} />
+                <input type="date" className="ml-2 rounded-md border border-ink-300 bg-white px-3 py-2 text-sm" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} />
               </label>
             )}
             <ul className="space-y-2">
               {rules.map((r) => (
-                <li key={r.id} className="rounded border border-zinc-800 p-2 text-sm">
+                <li key={r.id} className="rounded-lg border border-ink-200 bg-white p-4 text-sm">
                   <p className="font-semibold">
                     {r.key} {r.title}
                   </p>
@@ -703,26 +701,26 @@ export function LegalWorkspace() {
                     {r.versions.map((v) => (
                       <li key={v.id} className="flex flex-wrap items-center gap-2 text-xs">
                         <span>v{v.version}</span>
-                        <span className={v.status === 'approved' ? 'text-emerald-400' : v.status === 'draft' ? 'text-amber-300' : 'text-zinc-400'}>
+                        <span className={v.status === 'approved' ? 'text-emerald-800' : v.status === 'draft' ? 'text-amber-800' : 'text-ink-600'}>
                           {v.status === 'draft' ? 'waiting for approval' : v.status}
                         </span>
-                        {v.approvedAt && <span className="text-zinc-400">{new Date(v.approvedAt).toLocaleString()}</span>}
+                        {v.approvedAt && <span className="text-ink-600">{new Date(v.approvedAt).toLocaleString()}</span>}
                         {v.status === 'approved' && v.effectiveFrom && v.effectiveFrom > new Date().toISOString() && (
                           canEdit ? (
                             <EffectiveDateControl ruleKey={r.key} version={v.version} effectiveFrom={v.effectiveFrom} busy={busy} onMove={(date) => void moveEffective(v, date)} />
                           ) : (
-                            <span className="text-amber-300">takes effect {v.effectiveFrom.slice(0, 10)}</span>
+                            <span className="text-amber-800">takes effect {v.effectiveFrom.slice(0, 10)}</span>
                           )
                         )}
                         {v.scope?.counterpartyIds?.length ? (
-                          <span className="text-zinc-400">for {v.scope.counterpartyIds.map((id) => counterparties.find((c) => c.id === id)?.name ?? id).join(', ')}</span>
+                          <span className="text-ink-600">for {v.scope.counterpartyIds.map((id) => counterparties.find((c) => c.id === id)?.name ?? id).join(', ')}</span>
                         ) : null}
                         {v.status === 'draft' && canEdit && (
                           <>
-                            <button type="button" disabled={busy} onClick={() => void decide(v, 'approve')} className="rounded bg-emerald-700 hover:bg-emerald-800 text-white px-2 py-0.5">
+                            <button type="button" disabled={busy} onClick={() => void decide(v, 'approve')} className="rounded-md bg-emerald-700 font-semibold hover:bg-emerald-800 text-white px-2 py-0.5">
                               Approve {r.key} v{v.version}
                             </button>
-                            <button type="button" disabled={busy} onClick={() => void decide(v, 'reject')} className="rounded bg-rose-700 hover:bg-rose-800 text-white px-2 py-0.5">
+                            <button type="button" disabled={busy} onClick={() => void decide(v, 'reject')} className="rounded-md border border-ink-300 bg-white font-semibold text-rose-700 hover:border-rose-300 hover:bg-rose-50 px-2 py-0.5">
                               Reject {r.key} v{v.version}
                             </button>
                           </>
@@ -737,7 +735,7 @@ export function LegalWorkspace() {
                   )}
                 </li>
               ))}
-              {rules.length === 0 && <li className="text-sm text-zinc-400">No rules yet.</li>}
+              {rules.length === 0 && <li className="text-sm text-ink-600">No rules yet.</li>}
             </ul>
           </section>
 
@@ -756,6 +754,7 @@ export function LegalWorkspace() {
 
           {workspaceId && <AgentCrewPanel key={`crew-${workspaceId}`} base={base} canRun={Boolean(ws && ['owner', 'legal', 'engineer', 'admin'].includes(ws.role))} />}
         </section>
+      </div>
       </div>
     </div>
   );

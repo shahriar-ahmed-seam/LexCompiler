@@ -13,7 +13,7 @@ It takes about six minutes. There is a three-minute version near the end.
 | The site | https://lexcompiler.35-154-120-57.sslip.io |
 | The code change (pull request) | https://github.com/MRSHAKILS/finhealth-core-platform/pull/6/checks |
 | Passwords | Ask Shakil. They are not in this file, because it is public |
-| Backup video (2:35) | `docs/video/lexcompiler-demo.mp4`. Download it before you leave home |
+| Video for the second laptop | `docs/video/lexcompiler-loop.mp4`: silent, with subtitles. Download it before you leave home. It is also the backup if the internet fails |
 | Backup internet | A phone hotspot |
 
 The server turns itself off on **December 26 at 11:59 PM** Bangladesh time.
@@ -37,6 +37,12 @@ Then check three things:
 
 Set the zoom to 125%, turn off notifications, and plug in the charger. **Don't approve the retention rule before you present.**
 
+## The second laptop
+
+Open `lexcompiler-loop.mp4` in VLC, turn on **Loop** and full screen, and leave it running where the judges can see it. It has no sound, and it shows the same steps in the same order, so nobody has to keep it in time with the talk. In Windows Media Player, use **Repeat**.
+
+Set that laptop to never sleep, and plug it in.
+
 ## Present it
 
 ### Step 1. The problem (40 seconds)
@@ -49,7 +55,7 @@ Set the zoom to 125%, turn off notifications, and plug in the charger. **Don't a
 
 - **Click:** **New rule**, then the example **Klinikum Spree DPA §4.2**, then **Read the clause**. Wait about two seconds.
 - **Say:** "Nusrat is the Head of Legal. This clause is from a hospital's contract. The AI read 72 hours. But we don't trust the AI alone: the number counts only if the quote is really in the clause, and our own parser reads the same number."
-- **Point at:** the green text that starts with "Confirmed", then "What it requires" in plain English.
+- **Point at:** the yellow highlight on "72 hours" in the clause, then the green text that starts with "Confirmed".
 - **Click:** **Formal policy (SMT-LIB2 and Rego)** to open it for a moment.
 - **Say:** "This is the same clause as formal logic. The lawyer never has to read it. The Z3 theorem prover does."
 - **Click:** **Approve and enforce**.
@@ -60,7 +66,7 @@ Set the zoom to 125%, turn off notifications, and plug in the charger. **Don't a
 - **Open:** window 3, **Checks**. It updates by itself. In about 10 seconds, a new row for pull request #6 appears at the top: **Failing**.
 - **Click:** that row.
 - **Say:** "The lawyer approved a rule, and the engineers' open code change just failed. This new loan endpoint takes a phone number and a national ID, and doesn't encrypt them with the customer's own key. It names the rule, the file and the line."
-- **Point at:** **New findings (1)**, then **Existing findings**.
+- **Point at:** the two panels under **New findings (1)**: the contract on the left, the highlighted line of code on the right. Then scroll to **Existing findings**.
 - **Say:** "Older problems are listed separately, so engineers are blocked only for what they add."
 - **Open:** window 2 and refresh. Click **LexCompiler 1305**, then **LexCompiler / compliance**.
 - **Say:** "This is the same result on GitHub, on a real repository, where engineers already work."
@@ -83,7 +89,7 @@ Set the zoom to 125%, turn off notifications, and plug in the charger. **Don't a
 ### Step 6. What is underneath (30 seconds)
 
 - **Open:** window 3, **Checks**, then the **Agent runs** tab. **Click:** **Show steps**.
-- **Say:** "Behind this, six AI agents work in a chain. They read new regulations, compile the rules, search the code, and prepare a fix. But an agent's fix is accepted only when Z3 proves it. AI suggests. Math decides."
+- **Say:** "Behind this, six agents work in a chain. They read new regulations, compile the rules, search the code, and prepare a fix. But an agent's fix is accepted only when Z3 proves it. AI suggests. Math decides."
 
 ### Step 7. Close (20 seconds)
 
@@ -119,6 +125,7 @@ Do steps 1, 2, 3 and 7. After step 3, say: "An engineer can ask the lawyer for a
 
 - **Is this legal advice?** No. The built-in rules are examples. A lawyer approves every rule.
 - **What if the AI is wrong?** It can't approve a rule or pass a check. Its number needs the quote and the parser's agreement, and a fix needs a proof.
+- **The agent run shows 0 tokens. Is it AI?** The six agents can use AI models, and we tested them that way. This stored run used no model, to keep it free: each agent called its tools directly.
 - **What does Z3 prove?** That the facts we read from the code satisfy the rule, or break it. It covers the kinds of rule we support, not every law.
 - **Which languages?** SQL, Python and TypeScript code. Contracts in English and Bangla.
 - **Does our code leave our servers?** You can host it yourself. AI is off by default, and it can run on your own machine.
@@ -129,5 +136,5 @@ Do steps 1, 2, 3 and 7. After step 3, say: "An engineer can ask the lawyer for a
 
 - Don't say "it guarantees compliance". It proves specific rules on specific code.
 - Don't say "the AI proves it". Z3 does.
-- Don't open **Engine console** while presenting. It loads slowly, and its local AI models aren't on this server.
+- Don't open **Engine console** while presenting. It is for engineers, and its local AI models aren't on this server.
 - Don't show the passwords on the shared screen.

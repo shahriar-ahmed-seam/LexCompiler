@@ -68,13 +68,13 @@ function ScopeEditor({ cp, repos, busy, onSave }: { cp: Counterparty; repos: Rep
     onSave(scope);
   };
   return (
-    <li className="rounded border border-zinc-800 p-2 text-sm space-y-1">
-      <label className="block text-xs text-zinc-300">
+    <li className="rounded-lg border border-ink-200 bg-white p-4 text-sm space-y-1">
+      <label className="block text-sm text-ink-700">
         Paths that handle {cp.name}&apos;s data
-        <textarea rows={3} className="mt-1 block w-full font-mono text-xs bg-[#0B101B] border border-zinc-700 rounded px-2 py-1" value={text} onChange={(e) => setText(e.target.value)} placeholder={`${repos[0]?.fullName ?? 'acme/core-platform'}: workers/**`} />
+        <textarea rows={3} className="mt-1 block w-full font-mono text-xs rounded-md border border-ink-300 bg-white px-3 py-1.5" value={text} onChange={(e) => setText(e.target.value)} placeholder={`${repos[0]?.fullName ?? 'acme/core-platform'}: workers/**`} />
       </label>
-      {error && <p className="text-xs text-rose-300">{error}</p>}
-      <button type="button" disabled={busy} onClick={save} className="rounded bg-zinc-700 hover:bg-zinc-800 text-white px-2 py-0.5 text-xs disabled:opacity-50">
+      {error && <p className="text-xs text-rose-700">{error}</p>}
+      <button type="button" disabled={busy} onClick={save} className="rounded-md border border-ink-300 bg-white font-semibold text-ink-900 hover:border-ink-400 hover:bg-ink-50 px-3 py-1.5 text-sm disabled:opacity-50">
         Save paths for {cp.name}
       </button>
     </li>
@@ -158,11 +158,11 @@ export function ChangesPanel({ base, canEdit, canOpenFixes = false, onChanged, o
 
   return (
     <section aria-labelledby="changes-heading" className="space-y-4">
-      <h2 id="changes-heading" className="text-sm font-semibold text-zinc-300 uppercase tracking-wide">
+      <h2 id="changes-heading" className="text-lg font-semibold text-ink-900">
         Changes
       </h2>
       {message && (
-        <p role={message.kind === 'error' ? 'alert' : 'status'} className={`rounded px-3 py-2 text-sm ${message.kind === 'error' ? 'bg-rose-950 text-rose-200' : 'bg-emerald-950 text-emerald-200'}`}>
+        <p role={message.kind === 'error' ? 'alert' : 'status'} className={`rounded px-3 py-2 text-sm ${message.kind === 'error' ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-800'}`}>
           {message.text}
         </p>
       )}
@@ -171,19 +171,19 @@ export function ChangesPanel({ base, canEdit, canOpenFixes = false, onChanged, o
         <h3 id="coming-up-heading" className="text-sm font-semibold">
           Coming up
         </h3>
-        {versions.length === 0 && <p className="text-sm text-zinc-400">No approved version takes effect later.</p>}
+        {versions.length === 0 && <p className="text-sm text-ink-600">No approved version takes effect later.</p>}
         {versions.map((v) => {
           const rows = comingUp.filter((c) => c.versionId === v.versionId);
           const n = rows.reduce((k, r) => k + r.findings.length, 0);
           return (
-            <article key={v.versionId} aria-label={`${v.ruleKey} v${v.version} coming up`} className="rounded border border-amber-800 p-2 text-sm space-y-1">
+            <article key={v.versionId} aria-label={`${v.ruleKey} v${v.version} coming up`} className="rounded border border-amber-300 p-2 text-sm space-y-1">
               <p>
                 <span className="font-semibold">
                   {v.ruleKey} v{v.version}
                 </span>{' '}
                 takes effect on {longDate(v.effectiveFrom)}. {n === 0 ? 'Nothing on the default branches fails it.' : `${n === 1 ? '1 place fails' : `${n} places fail`} it today:`}
               </p>
-              <ul className="text-xs text-zinc-300">
+              <ul className="text-sm text-ink-700">
                 {rows.flatMap((r) =>
                   r.findings.map((f, i) => (
                     <li key={`${r.repoName}-${i}`}>
@@ -202,21 +202,21 @@ export function ChangesPanel({ base, canEdit, canOpenFixes = false, onChanged, o
           <h3 id="fixes-heading" className="text-sm font-semibold">
             Fix the default branch
           </h3>
-          <p className="text-xs text-zinc-400">One commit with every fix, opened as a pull request only when Z3 proves each rule after the patch.</p>
+          <p className="text-sm text-ink-600">One commit with every fix, opened as a pull request only when Z3 proves each rule after the patch.</p>
           <ul className="space-y-1">
             {repos
               .filter((r) => r.source === 'github')
               .map((r) => (
                 <li key={r.id} className="flex items-center gap-2 text-sm">
                   <span>{r.fullName}</span>
-                  <button type="button" disabled={busy} onClick={() => void openFix(r)} className="rounded bg-emerald-700 hover:bg-emerald-800 text-white px-2 py-0.5 text-xs disabled:opacity-50">
+                  <button type="button" disabled={busy} onClick={() => void openFix(r)} className="rounded-md bg-emerald-700 font-semibold hover:bg-emerald-800 text-white px-3 py-1.5 text-sm disabled:opacity-50">
                     Open fix PR for {r.fullName}
                   </button>
                 </li>
               ))}
           </ul>
           {fixPr && (
-            <p role="status" className="text-sm text-emerald-200">
+            <p role="status" className="text-sm text-emerald-800">
               {fixPr.created ? 'Opened' : 'Already open for this commit:'}{' '}
               <a className="underline" href={fixPr.url} target="_blank" rel="noreferrer">
                 pull request #{fixPr.prNumber}
@@ -232,37 +232,37 @@ export function ChangesPanel({ base, canEdit, canOpenFixes = false, onChanged, o
           Regulation feed
         </h3>
         {canEdit && feed.length > 0 && (
-          <button type="button" disabled={busy} onClick={() => void watchFeed()} className="rounded bg-zinc-700 hover:bg-zinc-800 text-white px-2 py-0.5 text-xs disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => void watchFeed()} className="rounded-md border border-ink-300 bg-white font-semibold text-ink-900 hover:border-ink-400 hover:bg-ink-50 px-3 py-1.5 text-sm disabled:opacity-50">
             Run regulation watch
           </button>
         )}
-        {feed.length === 0 && <p className="text-sm text-zinc-400">No items yet. The feed is fetched once a day.</p>}
+        {feed.length === 0 && <p className="text-sm text-ink-600">No items yet. The feed is fetched once a day.</p>}
         <ul className="space-y-2">
           {feed.slice(0, 20).map((item) => (
-            <li key={item.id} aria-label={`Feed item ${item.documentNumber}`} className="rounded border border-zinc-800 p-2 text-sm space-y-1">
+            <li key={item.id} aria-label={`Feed item ${item.documentNumber}`} className="rounded-lg border border-ink-200 bg-white p-4 text-sm space-y-1">
               <p>
-                <span className="text-xs text-zinc-400">{item.source === 'EUR_LEX' ? 'EUR-Lex' : 'Federal Register'} · {item.publicationDate ?? 'undated'} · </span>
+                <span className="text-sm text-ink-600">{item.source === 'EUR_LEX' ? 'EUR-Lex' : 'Federal Register'} · {item.publicationDate ?? 'undated'} · </span>
                 {item.url ? (
-                  <a className="text-sky-300 underline" href={item.url} target="_blank" rel="noreferrer">
+                  <a className="text-sky-800 underline" href={item.url} target="_blank" rel="noreferrer">
                     {item.title}
                   </a>
                 ) : (
                   item.title
                 )}
-                {item.illustrative && <span className="text-xs text-amber-300"> (illustrative text)</span>}
+                {item.illustrative && <span className="text-xs text-amber-800"> (illustrative text)</span>}
               </p>
-              <p className="text-xs text-zinc-300 line-clamp-3">{item.excerpt}</p>
+              <p className="text-sm text-ink-700 line-clamp-3">{item.excerpt}</p>
               {item.watch && (item.watch.summary || item.watch.affectedRuleKeys.length > 0) && (
-                <p className="text-xs text-sky-200">
+                <p className="text-xs text-sky-800">
                   {item.watch.summary && <span>Regulation watch: {item.watch.summary} </span>}
                   {item.watch.affectedRuleKeys.length > 0 && <span className="font-semibold">May affect {item.watch.affectedRuleKeys.join(', ')}.</span>}
                 </p>
               )}
               {item.kind === 'CHANGE_NOTICE' ? (
                 <>
-                  <p className="text-xs text-zinc-400">Change notice: open the amended act and upload its new text.</p>
+                  <p className="text-sm text-ink-600">Change notice: open the amended act and upload its new text.</p>
                   {canEdit && (
-                    <button type="button" disabled={busy} onClick={() => void fetchText(item)} className="rounded bg-sky-700 hover:bg-sky-800 text-white px-2 py-0.5 text-xs disabled:opacity-50">
+                    <button type="button" disabled={busy} onClick={() => void fetchText(item)} className="rounded-md bg-brand-700 font-semibold hover:bg-brand-800 text-white px-3 py-1.5 text-sm disabled:opacity-50">
                       {item.documentId ? `Open the text of ${item.documentNumber}` : `Fetch the act's text for ${item.documentNumber}`}
                     </button>
                   )}
@@ -271,16 +271,16 @@ export function ChangesPanel({ base, canEdit, canOpenFixes = false, onChanged, o
                 <div className="flex flex-wrap items-center gap-2">
                   {item.documentId ? (
                     // A linked document may be a draft (excerpt) or the fetched official text.
-                    <span className="text-xs text-emerald-400">{item.source === 'FEDERAL_REGISTER' ? 'Linked to a document.' : 'Drafted as a rule.'}</span>
+                    <span className="text-xs text-emerald-800">{item.source === 'FEDERAL_REGISTER' ? 'Linked to a document.' : 'Drafted as a rule.'}</span>
                   ) : (
                     canEdit && (
-                      <button type="button" disabled={busy} onClick={() => void draft(item)} className="rounded bg-sky-700 hover:bg-sky-800 text-white px-2 py-0.5 text-xs disabled:opacity-50">
+                      <button type="button" disabled={busy} onClick={() => void draft(item)} className="rounded-md bg-brand-700 font-semibold hover:bg-brand-800 text-white px-3 py-1.5 text-sm disabled:opacity-50">
                         Draft rule change from {item.documentNumber}
                       </button>
                     )
                   )}
                   {item.source === 'FEDERAL_REGISTER' && canEdit && (
-                    <button type="button" disabled={busy} onClick={() => void fetchText(item)} className="rounded bg-sky-700 hover:bg-sky-800 text-white px-2 py-0.5 text-xs disabled:opacity-50">
+                    <button type="button" disabled={busy} onClick={() => void fetchText(item)} className="rounded-md bg-brand-700 font-semibold hover:bg-brand-800 text-white px-3 py-1.5 text-sm disabled:opacity-50">
                       Fetch the document's text for {item.documentNumber}
                     </button>
                   )}
@@ -296,7 +296,7 @@ export function ChangesPanel({ base, canEdit, canOpenFixes = false, onChanged, o
           <h3 id="scope-heading" className="text-sm font-semibold">
             Where each counterparty&apos;s data is handled
           </h3>
-          <p className="text-xs text-zinc-400">Rules scoped to a counterparty are proven only on these paths. Shared code in both scopes must meet the stricter rule.</p>
+          <p className="text-sm text-ink-600">Rules scoped to a counterparty are proven only on these paths. Shared code in both scopes must meet the stricter rule.</p>
           <ul className="space-y-2">
             {counterparties.map((cp) => (
               <ScopeEditor key={`${cp.id}-${cp.scope?.length ?? 0}`} cp={cp} repos={repos} busy={busy} onSave={(scope) => void saveScope(cp, scope)} />

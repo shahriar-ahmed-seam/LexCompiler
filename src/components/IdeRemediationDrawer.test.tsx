@@ -35,7 +35,7 @@ afterEach(() => {
 describe('IDE remediation drawer', () => {
   it('shows the real violation and synthesized patch for the selected node', async () => {
     renderDrawer();
-    expect(screen.getByText(/CRIMSON NODE · UNSAT/)).toBeTruthy();
+    expect(screen.getByText(/Breaks a rule/)).toBeTruthy();
     const loc = report.proofs.flatMap((p) => p.offendingLocations).find((l) => l.nodeId === violated.id || l.filePath === violated.filePath)!;
     expect(screen.getAllByText(new RegExp(`AT ${loc.filePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)).length).toBeGreaterThan(0);
     expect(screen.getByRole('region', { name: /Unified diff of/ })).toBeTruthy();
@@ -71,7 +71,7 @@ describe('IDE remediation drawer', () => {
 
   it('edits the selected file through a labelled editor and saves the edited content', () => {
     const { props } = renderDrawer();
-    fireEvent.click(screen.getByRole('tab', { name: /Live Repo Source Editor/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Source editor/ }));
     const editor = screen.getByRole('textbox', { name: /Editing live disk file/ }) as HTMLTextAreaElement;
     const file = report.files.find((f) => f.path === violated.filePath)!;
     const lf = file.content.replace(/\r\n/g, '\n');
@@ -84,14 +84,14 @@ describe('IDE remediation drawer', () => {
   it('saves CRLF files with CRLF line endings although the textarea normalises them', () => {
     const crlf = { ...report.files.find((f) => f.path === violated.filePath)!, content: 'a = 1\r\nb = 2\r\n' };
     const { props } = renderDrawer({ files: report.files.map((f) => (f.path === crlf.path ? crlf : f)) });
-    fireEvent.click(screen.getByRole('tab', { name: /Live Repo Source Editor/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Source editor/ }));
     fireEvent.click(screen.getByRole('button', { name: /Save Commit/ }));
     expect(props.onSaveFileEdit).toHaveBeenCalledWith(crlf.path, 'a = 1\r\nb = 2\r\n');
   });
 
   it('lists every proof with its witness, and names every control', () => {
     const { container } = renderDrawer();
-    fireEvent.click(screen.getByRole('tab', { name: /Z3 Witness/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Z3 proof/ }));
     for (const p of report.proofs) expect(screen.getByRole('region', { name: `${p.citation} proof` })).toBeTruthy();
     expectNamedControls(container);
   });

@@ -53,8 +53,8 @@ describe('WebhooksPanel', () => {
     render(<WebhooksPanel workspace={OWNER} />);
     const urlInput = (await screen.findByLabelText('Endpoint URL')) as HTMLInputElement;
     await waitFor(() => expect(urlInput.value).toBe(configured.url));
-    expect(screen.getByText('regulation.watch').closest('label')!.className).toContain('indigo');
-    expect(screen.getByText('exception.decided').closest('label')!.className).not.toContain('indigo');
+    expect(screen.getByText('regulation.watch').closest('label')!.className).toContain('brand');
+    expect(screen.getByText('exception.decided').closest('label')!.className).not.toContain('brand');
     const row = (await screen.findByText('delivered')).closest('tr')!;
     expect(row.textContent).toContain('scan.completed');
     expect(row.textContent).toContain('200');

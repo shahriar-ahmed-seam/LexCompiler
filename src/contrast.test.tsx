@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest';
 // WCAG 2.x AA: 4.5:1 for normal-size text (most UI text here is 10–12 px).
 const AA = 4.5;
 
-/** Tailwind v4 palette from its own theme.css (OKLCH or hex), as linear sRGB. */
+/** Tailwind v4 palette from its own theme.css (OKLCH or hex), then this app's colours from src/index.css, as linear sRGB. */
 function loadPalette(): Map<string, [number, number, number]> {
-  const css = fs.readFileSync(path.join(process.cwd(), 'node_modules/tailwindcss/theme.css'), 'utf8');
+  const css = ['node_modules/tailwindcss/theme.css', 'src/index.css'].map((f) => fs.readFileSync(path.join(process.cwd(), f), 'utf8')).join('\n');
   const out = new Map<string, [number, number, number]>();
   for (const m of css.matchAll(/--color-([a-z]+(?:-\d+)?):\s*([^;]+);/g)) {
     const v = m[2].trim();
@@ -55,13 +55,12 @@ function sourceFiles(dir: string): string[] {
 
 const palette = loadPalette();
 const files = sourceFiles(path.join(process.cwd(), 'src')).map((f) => ({ file: path.relative(process.cwd(), f).split(path.sep).join('/'), text: fs.readFileSync(f, 'utf8') }));
-// The engine console (/lab) is dark; the product app (src/product) is light, apart from src/product/dark.
-const isLight = (file: string) => file.startsWith('src/product/') && !file.startsWith('src/product/dark/');
+// Every screen is light, apart from the navy surfaces in src/product/dark.
+const isLight = (file: string) => !file.startsWith('src/product/dark/');
 const darkFiles = files.filter((f) => !isLight(f.file));
 const lightFiles = files.filter((f) => isLight(f.file));
-// Dark panel backgrounds the UI paints (arbitrary hex classes plus the body colour).
-const panels = [...new Set(darkFiles.flatMap((f) => [...f.text.matchAll(/bg-\[(#[0-9A-Fa-f]{6})\]/g)].map((m) => m[1].toLowerCase())))].concat('#050609');
-const lightestPanel = panels.map((hex) => [hex, hexToLinear(hex)] as const).sort((a, b) => luminance(b[1]) - luminance(a[1]))[0];
+// The lightest navy that text sits on: ink-800, the hover colour of a navigation row.
+const lightestPanel = ['ink-800', palette.get('ink-800')!] as const;
 
 describe('colour contrast (WCAG AA)', () => {
   it('reads the Tailwind palette', () => {
@@ -83,9 +82,9 @@ describe('colour contrast (WCAG AA)', () => {
     expect(failures).toEqual([]);
   });
 
-  it('every text colour in the light product app reaches 4.5:1 on its page background', () => {
-    // #fafafa (zinc-50) is the page and table-header colour; cards are white, which contrasts more.
-    const page = hexToLinear('#fafafa');
+  it('every text colour on the light screens reaches 4.5:1 on the page background', () => {
+    // ink-50 is the page colour; cards are white, which contrasts more.
+    const page = palette.get('ink-50')!;
     const failures: string[] = [];
     for (const f of lightFiles) {
       // Icons are graphics, not text: lucide-react components are skipped (WCAG 1.4.3 covers text).
@@ -98,7 +97,7 @@ describe('colour contrast (WCAG AA)', () => {
         const colour = palette.get(m[2]);
         if (!colour) continue;
         const ratio = contrast(colour, page);
-        if (ratio < AA) failures.push(`${f.file}: ${m[0]} = ${ratio.toFixed(2)}:1 on #fafafa`);
+        if (ratio < AA) failures.push(`${f.file}: ${m[0]} = ${ratio.toFixed(2)}:1 on ink-50`);
       }
     }
     expect(failures).toEqual([]);

@@ -1,7 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { FileCheck2, GitPullRequest, Inbox, LayoutDashboard, Loader2, LogOut, Scale, Settings, SquareTerminal, FlaskConical, Gavel, Plug } from 'lucide-react';
+import { FileCheck2, GitPullRequest, Inbox, LayoutDashboard, Loader2, Scale, Settings, SquareTerminal } from 'lucide-react';
 import { api, navigate, useApi, usePath } from './api';
-import { Avatar, Badge, cx, EmptyState, Link, ToastProvider } from './ui';
+import { Sidebar } from './dark/Sidebar';
+import { EmptyState, Link, ToastProvider } from './ui';
 import { ROLE_LABEL, type ExceptionRecord, type Me, type Role } from './types';
 import { LoginPage } from './pages/Login';
 import { OverviewPage } from './pages/Overview';
@@ -27,9 +28,7 @@ export function useSession(): Session {
 
 export function ProductApp() {
   useEffect(() => {
-    document.documentElement.classList.add('lexc-product');
-    document.documentElement.classList.remove('dark');
-    document.body.className = 'antialiased';
+    document.title = 'LexCompiler';
   }, []);
   const path = usePath();
   // /share/<token> normally opens the auditor page in src/components/share; ?view=product is this app's copy.
@@ -60,7 +59,7 @@ function SessionGate({ path }: { path: string }) {
 
   if (me === undefined) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-zinc-500">
+      <div className="flex min-h-screen items-center justify-center text-ink-500">
         <Loader2 className="size-5 animate-spin" aria-label="Loading" />
       </div>
     );
@@ -110,7 +109,7 @@ function Route({ path }: { path: string }) {
   if (seg[1] === 'evidence') return <EvidencePage />;
   if (seg[1] === 'assistants') return <AssistantsPage />;
   if (seg[1] === 'settings') return <SettingsPage />;
-  return <EmptyState title="Page not found" description="This page doesn't exist." action={<Link to="/app" className="text-sm font-medium text-indigo-600">Back to the overview</Link>} />;
+  return <EmptyState title="Page not found" description="This page doesn't exist." action={<Link to="/app" className="text-sm font-medium text-brand-600">Back to the overview</Link>} />;
 }
 
 function Shell({ path, children }: { path: string; children: React.ReactNode }) {
@@ -132,70 +131,23 @@ function Shell({ path, children }: { path: string; children: React.ReactNode }) 
   };
   return (
     <div className="min-h-screen">
-      <aside className="fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-zinc-200 bg-white">
-        <div className="flex h-14 items-center gap-2.5 border-b border-zinc-100 px-4">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-zinc-900 text-white">
-            <Scale className="size-4" aria-hidden />
-          </span>
-          <span className="font-semibold tracking-tight text-zinc-900">LexCompiler</span>
-        </div>
-        <div className="px-3 pt-3">
-          <div className="rounded-lg border border-zinc-200 px-3 py-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-sm font-medium text-zinc-900">{workspace.name}</span>
-              <Badge tone="indigo">Pilot</Badge>
-            </div>
-            {me.workspaces.length > 1 ? (
-              <select aria-label="Switch workspace" className="mt-1 w-full cursor-pointer bg-transparent text-xs text-zinc-500 outline-none" value={workspace.id} onChange={(e) => setWorkspace(e.target.value)}>
-                {me.workspaces.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.name}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <div className="mt-0.5 text-xs text-zinc-500">{ROLE_LABEL[workspace.role]}</div>
-            )}
-          </div>
-        </div>
-        <nav className="flex-1 space-y-0.5 px-3 py-3" aria-label="Main">
-          {nav.map((n) => {
-            const active = n.exact ? current === n.to : current.startsWith(n.to);
-            return (
-              <Link key={n.to} to={n.to} className={cx('flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm font-medium', active ? 'bg-zinc-100 text-zinc-900' : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900')}>
-                <n.icon className={cx('size-4', active ? 'text-indigo-600' : 'text-zinc-500')} aria-hidden />
-                <span className="flex-1">{n.label}</span>
-                {n.count ? <span className="rounded-full bg-amber-100 px-1.5 text-xs font-semibold text-amber-800">{n.count}</span> : null}
-              </Link>
-            );
-          })}
-          <div className="space-y-0.5 pt-4">
-            {[
-              { href: '/legal', label: 'Legal workspace', icon: Gavel },
-              { href: '/settings', label: 'Assistant connection', icon: Plug },
-              { href: '/lab', label: 'Engine console', icon: FlaskConical },
-            ].map((l) => (
-              <a key={l.href} href={l.href} className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900">
-                <l.icon className="size-4 text-zinc-500" aria-hidden /> {l.label}
-              </a>
-            ))}
-          </div>
-        </nav>
-        <div className="flex items-center gap-2.5 border-t border-zinc-100 px-4 py-3">
-          <Avatar name={me.name ?? me.email} />
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-sm font-medium text-zinc-900">{me.name ?? me.email ?? 'Signed in'}</div>
-            <div className="truncate text-xs text-zinc-500">{ROLE_LABEL[workspace.role]}</div>
-          </div>
-          {me.via !== 'loopback' && me.via !== 'api-token' && (
-            <button type="button" onClick={signOut} title="Sign out" aria-label="Sign out" className="cursor-pointer rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-700">
-              <LogOut className="size-4" />
-            </button>
-          )}
-        </div>
-      </aside>
-      <main className="pl-60">
-        <div className="mx-auto max-w-6xl px-8 py-8">{children}</div>
+      <Sidebar
+        current={current}
+        nav={nav}
+        more={[
+          { href: '/legal', label: 'Legal workspace' },
+          { href: '/settings', label: 'Assistant connection' },
+          { href: '/lab', label: 'Engine console' },
+        ]}
+        workspace={workspace}
+        workspaces={me.workspaces}
+        onWorkspace={setWorkspace}
+        person={me.name ?? me.email ?? 'Signed in'}
+        role={ROLE_LABEL[workspace.role]}
+        onSignOut={me.via !== 'loopback' && me.via !== 'api-token' ? signOut : undefined}
+      />
+      <main className="lg:pl-60">
+        <div className="mx-auto max-w-6xl px-5 py-8 sm:px-10 sm:py-10">{children}</div>
       </main>
     </div>
   );

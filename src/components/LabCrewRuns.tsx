@@ -34,10 +34,10 @@ interface CrewRun extends CrewRunSummary {
 }
 
 const GATE: Record<Gate, { text: string; className: string }> = {
-  NOTHING_TO_FIX: { text: 'Nothing to fix', className: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' },
-  PATCH_VERIFIED: { text: 'Patch proven by Z3', className: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' },
-  PATCH_BLOCKED: { text: 'Patch not proven', className: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
-  INCOMPLETE: { text: 'A step failed', className: 'bg-rose-500/20 text-rose-300 border-rose-500/30' },
+  NOTHING_TO_FIX: { text: 'Nothing to fix', className: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  PATCH_VERIFIED: { text: 'Patch proven by Z3', className: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  PATCH_BLOCKED: { text: 'Patch not proven', className: 'bg-amber-50 text-amber-800 border-amber-200' },
+  INCOMPLETE: { text: 'A step failed', className: 'bg-rose-50 text-rose-700 border-rose-200' },
 };
 
 const when = (iso: string) =>
@@ -51,12 +51,12 @@ function RunSteps({ run }: { run: CrewRun }) {
         <li
           key={s.stepNumber}
           aria-label={`Step ${s.stepNumber}: ${s.agentName}`}
-          className={`text-[11px] font-mono ${s.status === 'SKIPPED' ? 'text-slate-400' : s.status === 'FAILED' ? 'text-rose-300' : 'text-slate-300'}`}
+          className={`text-xs ${s.status === 'SKIPPED' ? 'text-ink-600' : s.status === 'FAILED' ? 'text-rose-700' : 'text-ink-700'}`}
         >
-          <span className="font-semibold text-slate-100">
+          <span className="font-semibold text-ink-900">
             {s.stepNumber}. {s.agentName}
           </span>{' '}
-          <span className="text-slate-400">({s.pythonAdapter})</span>: {s.summary}
+          <span className="text-ink-600">({s.pythonAdapter})</span>: {s.summary}
           {s.error && <span> {s.error}</span>}
         </li>
       ))}
@@ -93,27 +93,27 @@ export function LabCrewRuns() {
   return (
     <section aria-labelledby="lab-crew-runs-heading" className="space-y-3 pt-2">
       <div className="flex items-center justify-between">
-        <h2 id="lab-crew-runs-heading" className="text-sm font-bold uppercase tracking-wider text-slate-100 flex items-center gap-2">
-          <History className="w-4 h-4 text-sky-400" />
+        <h2 id="lab-crew-runs-heading" className="text-sm font-bold text-ink-900 flex items-center gap-2">
+          <History className="w-4 h-4 text-sky-800" />
           Stored Crew Runs
         </h2>
         {runs && (
-          <span className="text-xs font-mono text-slate-400">
+          <span className="text-xs text-ink-600">
             {runs.length} run{runs.length === 1 ? '' : 's'}
           </span>
         )}
       </div>
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-ink-600">
         Every chained six-agent run this server stored — started here, or reported by the Python crew. Each step is what the
         agent's tool returned, and a patch only reaches the gate when Z3 proves it.
       </p>
       {error && (
-        <p role="alert" className="rounded-lg px-3 py-2 text-xs font-mono bg-rose-950/60 border border-rose-500/40 text-rose-200">
+        <p role="alert" className="rounded-lg px-3 py-2 text-xs bg-rose-50 border border-rose-200 text-rose-700">
           {error}
         </p>
       )}
       {runs && runs.length === 0 && (
-        <p className="text-xs text-slate-400 border border-dashed border-slate-800 rounded-lg p-4">
+        <p className="text-xs text-ink-600 border border-dashed border-ink-200 rounded-lg p-4">
           No stored runs yet. Run the pipeline above, or import one with the Python crew.
         </p>
       )}
@@ -121,12 +121,12 @@ export function LabCrewRuns() {
         {(runs ?? []).map((run) => {
           const label = `${run.target?.repoFullName ?? 'Demo clauses'}${run.target ? ` at ${commit(run.target.commitSha)}` : ''}`;
           return (
-            <li key={run.id} aria-label={`Crew run on ${label}`} className="rounded-xl bg-[#0B101B] border border-slate-800 p-3 space-y-1">
+            <li key={run.id} aria-label={`Crew run on ${label}`} className="rounded-lg bg-white border border-ink-200 p-3 space-y-1">
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                <span className="font-semibold text-slate-100">{label}</span>
-                <span className={`px-2 py-0.5 rounded text-[10px] font-mono border ${GATE[run.gate].className}`}>{GATE[run.gate].text}</span>
-                <span className="px-1.5 py-0.5 rounded text-[9.5px] font-mono bg-slate-800 text-slate-300">{run.source === 'python' ? 'Python crew' : 'This server'}</span>
-                <span className="text-[10.5px] font-mono text-slate-400">
+                <span className="font-semibold text-ink-900">{label}</span>
+                <span className={`px-2 py-0.5 rounded text-xs border ${GATE[run.gate].className}`}>{GATE[run.gate].text}</span>
+                <span className="px-1.5 py-0.5 rounded text-xs bg-ink-100 text-ink-700">{run.source === 'python' ? 'Python crew' : 'This server'}</span>
+                <span className="text-xs text-ink-600">
                   {when(run.startedAt)} · {(run.latencyMs / 1000).toFixed(1)} s · {run.totalTokens} tokens{run.useModels ? ' · models' : ''}
                   {run.triggeredBy ? ` · by ${run.triggeredBy}` : ''}
                 </span>
@@ -134,7 +134,7 @@ export function LabCrewRuns() {
                   type="button"
                   onClick={() => void toggle(run.id)}
                   aria-expanded={Boolean(open[run.id])}
-                  className="text-[11px] font-mono text-sky-300 underline cursor-pointer"
+                  className="text-xs text-sky-800 underline cursor-pointer"
                 >
                   {open[run.id] ? `Hide the steps of the run on ${label}` : `Show the steps of the run on ${label}`}
                 </button>

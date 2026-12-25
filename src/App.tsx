@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BookOpen, Bot, Braces, Cpu, Database, Scale, ShieldCheck, Sparkles, Zap } from 'lucide-react';
-import { AppSidebar, type WorkspaceNavItem } from './components/AppSidebar';
+import { ConsoleSidebar, type WorkspaceNavItem } from './product/dark/ConsoleSidebar';
 import { ApiDocsView } from './components/ApiDocsView';
 import { CommandBar } from './components/CommandBar';
 import { ArchitectureGraphCanvas } from './components/ArchitectureGraphCanvas';
@@ -66,7 +66,6 @@ export function App() {
   const [defaultRagReport, setDefaultRagReport] =
     useState<RagQueryExecutionReport | null>(null);
   const [promptLibrary, setPromptLibrary] = useState<PromptLibraryEntry[]>([]);
-  const [serviceMeshSummary, setServiceMeshSummary] = useState<any | null>(null);
 
   const [activeClauseId, setActiveClauseId] = useState<string>('CLAUSE-DPA-4.2');
   const [selectedNodeId, setSelectedNodeId] = useState<string>('node-postgres-schema');
@@ -124,12 +123,12 @@ export function App() {
 
   const fetchAllTelemetry = useCallback(async () => {
     try {
-      const [stateRes, feedRes, aiHeavyRes, meshRes] = await Promise.all([
-        fetch('/api/state'),
-        fetch('/api/regulations/live-feed'),
-        fetch('/api/ai-heavy/overview'),
-        fetch('/api/services/mesh'),
-      ]);
+      // The verdict shows as soon as it is ready; the feed and the agent overview fill in after it.
+      const feedReq = fetch('/api/regulations/live-feed');
+      const aiHeavyReq = fetch('/api/ai-heavy/overview');
+      feedReq.catch(() => undefined);
+      aiHeavyReq.catch(() => undefined);
+      const stateRes = await fetch('/api/state');
       if (stateRes.ok) {
         const data = (await stateRes.json()) as FullComplianceScanReport;
         setReport(data);
@@ -142,10 +141,12 @@ export function App() {
           setActiveLocale('en');
         }
       }
+      const feedRes = await feedReq;
       if (feedRes.ok) {
         const feedData = (await feedRes.json()) as { items: LiveRegulatoryFeedItem[] };
         setLiveFeedItems(feedData.items || []);
       }
+      const aiHeavyRes = await aiHeavyReq;
       if (aiHeavyRes.ok) {
         const aiData = await aiHeavyRes.json();
         setMcpServers(aiData.mcpServers || []);
@@ -154,9 +155,6 @@ export function App() {
         setTokenBenchmark(aiData.tokenBenchmark || null);
         setDefaultRagReport(aiData.defaultRagReport || null);
         setPromptLibrary(aiData.promptLibrary || []);
-      }
-      if (meshRes.ok) {
-        setServiceMeshSummary(await meshRes.json());
       }
     } catch (err) {
       console.error('Failed to load initial state:', err);
@@ -376,12 +374,11 @@ export function App() {
 
   if (!report) {
     return (
-      <div className="min-h-screen bg-[#050609] text-zinc-100 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-ink-50 text-ink-900 flex items-center justify-center p-6">
         <div role="status" className="flex flex-col items-center gap-3 text-center">
-          <Cpu className="w-8 h-8 text-amber-400 animate-spin" aria-hidden="true" />
-          <div className="text-sm font-mono font-medium text-zinc-300">
-            Initializing LexCompiler Neuro-Symbolic Engine (Ollama Multi-LLM + Microsoft Z3 +
-            SQLite Vector Ledger)...
+          <Cpu className="size-7 text-brand-700 animate-spin" aria-hidden="true" />
+          <div className="text-base text-ink-700">
+            Initializing LexCompiler: reading the sample repository and proving each rule
           </div>
         </div>
       </div>
@@ -397,79 +394,24 @@ export function App() {
     report.clauses.find((c) => c.id === activeClauseId) || report.clauses[0];
 
   const navItems: WorkspaceNavItem<ActiveWorkspaceTab>[] = [
-    {
-      id: 'LAW_TO_AST_STUDIO',
-      label: 'Law-to-AST Split Studio',
-      sublabel: 'Deontic Compiler & Graph',
-      shortcutDigit: 1,
-      icon: <Scale className="w-4 h-4 text-amber-300" />,
-    },
-    {
-      id: 'MULTI_LLM_SERVICE_MESH',
-      label: 'Live Multi-LLM & Services',
-      sublabel: 'Ollama · Z3 · SQLite · 384d',
-      shortcutDigit: 2,
-      badge: `${serviceMeshSummary?.ollamaModels?.length || 3} LLMs`,
-      icon: <Cpu className="w-4 h-4 text-emerald-400" />,
-    },
-    {
-      id: 'ENTERPRISE_CLOUD_SUITE',
-      label: 'Enterprise BYOC & Certs',
-      sublabel: 'Ed25519 · SARIF · Fine ROI',
-      shortcutDigit: 3,
-      icon: <ShieldCheck className="w-4 h-4 text-indigo-400" />,
-    },
-    {
-      id: 'MCP_AND_AGENTS',
-      label: '12-MCP & 6-Agent Plane',
-      sublabel: 'JSON-RPC 2.0 · CrewAI/DSPy',
-      shortcutDigit: 4,
-      badge: '12 MCP',
-      icon: <Bot className="w-4 h-4 text-sky-400" />,
-    },
-    {
-      id: 'HYBRID_GRAPH_RAG',
-      label: 'Contextual + Graph RAG',
-      sublabel: 'all-minilm 384d · BM25 · Neo4j',
-      shortcutDigit: 5,
-      badge: '98%',
-      icon: <Database className="w-4 h-4 text-amber-400" />,
-    },
-    {
-      id: 'TOKEN_AND_DATA_STACK',
-      label: 'Token Optimizer & Data',
-      sublabel: 'Codeburn · Graphify · Lakehouse',
-      shortcutDigit: 6,
-      badge: '-89%',
-      icon: <Zap className="w-4 h-4 text-emerald-300" />,
-    },
-    {
-      id: 'API_DOCS',
-      label: 'API Reference',
-      sublabel: 'REST · MCP · Webhooks',
-      shortcutDigit: 7,
-      icon: <Braces className="w-4 h-4 text-sky-300" />,
-    },
-    {
-      id: 'LIVE_DOCS_AND_RUBRIC',
-      label: 'Architecture & Specs (/docs)',
-      sublabel: 'Formal Grammar & Prompts',
-      shortcutDigit: 8,
-      icon: <BookOpen className="w-4 h-4 text-zinc-300" />,
-    },
+    { id: 'LAW_TO_AST_STUDIO', label: 'Law to code', shortcutDigit: 1, icon: <Scale className="size-[1.1rem]" /> },
+    { id: 'MULTI_LLM_SERVICE_MESH', label: 'Models and services', shortcutDigit: 2, icon: <Cpu className="size-[1.1rem]" /> },
+    { id: 'ENTERPRISE_CLOUD_SUITE', label: 'Scans and certificates', shortcutDigit: 3, icon: <ShieldCheck className="size-[1.1rem]" /> },
+    { id: 'MCP_AND_AGENTS', label: 'MCP and agents', shortcutDigit: 4, icon: <Bot className="size-[1.1rem]" /> },
+    { id: 'HYBRID_GRAPH_RAG', label: 'Retrieval', shortcutDigit: 5, icon: <Database className="size-[1.1rem]" /> },
+    { id: 'TOKEN_AND_DATA_STACK', label: 'Tokens and data', shortcutDigit: 6, icon: <Zap className="size-[1.1rem]" /> },
+    { id: 'API_DOCS', label: 'API reference', shortcutDigit: 7, icon: <Braces className="size-[1.1rem]" /> },
+    { id: 'LIVE_DOCS_AND_RUBRIC', label: 'Architecture', shortcutDigit: 8, icon: <BookOpen className="size-[1.1rem]" /> },
   ];
 
   return (
-    <div className="min-h-screen flex bg-[#050609] text-[#F4F4F6]">
-      <AppSidebar
+    <div className="min-h-screen flex bg-ink-50 text-ink-900">
+      <ConsoleSidebar
         items={navItems}
         activeId={workspaceTab}
         collapsed={sidebarCollapsed}
         onToggleCollapsed={toggleSidebar}
         onSelect={setWorkspaceTab}
-        ollamaModelCount={serviceMeshSummary?.ollamaModels?.length || 3}
-        z3ExecutionMs={report.totalZ3ExecutionMs}
-        commitHash={report.commitHash}
       />
 
       {/* RIGHT MAIN WORKSPACE AREA */}
@@ -491,8 +433,8 @@ export function App() {
         {/* Toast Notification Banner */}
         <div role="status" aria-live="polite" aria-atomic="true" className="fixed bottom-4 right-4 z-50 max-w-md">
           {toastMessage && (
-            <div className="px-4 py-2.5 rounded-xl bg-[#0F131D]/95 border border-amber-400/50 text-zinc-100 text-xs font-mono shadow-2xl flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
+            <div className="px-4 py-2.5 rounded-lg bg-white border border-amber-200 text-ink-900 text-xs font-mono shadow-lg flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-amber-800 shrink-0" aria-hidden="true" />
               <span>{toastMessage}</span>
             </div>
           )}
@@ -530,7 +472,6 @@ export function App() {
                 activeClauseId={activeClauseId}
                 shockwaveActive={shockwaveActive}
                 shockwaveStage={shockwaveStage}
-                proofs={report.proofs}
                 onSelectNode={(nid) => setSelectedNodeId(nid)}
                 onQuickApplyNodePatch={handleApplyNodePatch}
               />
