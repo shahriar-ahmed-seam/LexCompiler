@@ -11,6 +11,11 @@ This file covers where the work stands, how to run the demo, the demo-video scri
 - **The site is live:** https://lexcompiler.35-154-120-57.sslip.io, on AWS in Mumbai. `docs/DEPLOY.md`, "The showcase server", has how to reset, update and stop it, and what it costs.
 - **The script for showing it:** `docs/submission/SHOWCASE_SCRIPT.md` (step by step, for anyone on the team: what to open, click and say, how to present it again without a reset, and likely questions).
 - **Tested on the live site:** the four sign-ins, the AI clause reading, rule approval, the pull request turning red and then green after an exception, the share link with signature checking in a browser, an assistant token with the six MCP tools, and an agent-crew run (`PATCH_VERIFIED`, 12 s).
+- **The interface was redesigned on December 25.** One light design for every screen, including `/legal`, `/settings`, the auditor page and `/lab`:
+  - colours and fonts are in `src/index.css`: `ink` (navy grey), `brand` (the action blue) and `marker` (yellow). Use `marker` only for quoted contract words and the code line that breaks a rule;
+  - shared parts are in `src/product/ui.tsx` (`Clause`, `CodeLines`, `Badge`, `Card`). Navy surfaces go in `src/product/dark`, because `src/contrast.test.tsx` checks that folder against navy and everything else against the light page;
+  - a new finding shows the clause and the code line side by side (`src/product/pages/Checks.tsx`).
+- **The silent video for a second laptop:** `docs/video/lexcompiler-loop.mp4`. It was recorded on a local copy of the demo, with the check results the live server posted on GitHub.
 - **Two bugs the first deploy exposed, both fixed:**
   - with password sign-in, `/login` reloaded itself forever, because the browser client sent signed-out visitors to the sign-in page even from that page (`src/apiClient.ts`);
   - backups failed with `EACCES`, because the image didn't create `/app/backups` for the `node` user (`Dockerfile`).
@@ -465,7 +470,7 @@ The first commit got no explanation: the live settings had `LEXCOMPILER_AGENT_FI
 - **The smee relay dies quietly.** If checks stop appearing on GitHub, check that it runs, then redeliver missed events. IDs in GitHub's delivery API can be larger than 2^53, so read them as strings.
 - **DeepSeek doesn't accept `json_schema`.** The client sends `json_object` for `api.deepseek.com` automatically (`LEXCOMPILER_AGENT_<TASK>_JSON_MODE` overrides it).
 - **With sign-in on, requests from this machine get no special rights.** A tunnel makes public requests arrive from loopback, so loopback can't mean "administrator". Scripts use `LEXCOMPILER_API_TOKEN` from `.env`.
-- **The contrast test checks the light product app against #fafafa** and the engine console against its dark panels. Dark surfaces in the product live in `src/product/dark/`.
+- **The contrast test checks every screen against the light page (`ink-50`)** and `src/product/dark` against navy. Dark surfaces in the product live in `src/product/dark/`.
 - **PGlite allows one process per data directory.** A second server on the same `data/` gets an in-memory vector store.
 - **`node:sqlite` is a release candidate in Node 24.** Keep all SQL in `server/db` and the stores.
 - **Use `localhost`, not `127.0.0.1`,** in the browser. Session cookies are tied to the host name.

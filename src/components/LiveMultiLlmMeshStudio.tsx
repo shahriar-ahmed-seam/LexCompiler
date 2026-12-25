@@ -3,7 +3,6 @@ import {
   Cpu,
   Database,
   Play,
-  Radio,
   RefreshCw,
   Server,
   Sparkles,
@@ -104,25 +103,16 @@ export const LiveMultiLlmMeshStudio: React.FC<LiveMultiLlmMeshStudioProps> = ({
   return (
     <div className="p-6 space-y-6 w-full">
       {/* Executive Header */}
-      <div className="p-6 rounded-2xl bg-[#0A0C12] border border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
+      <div className="p-6 rounded-lg bg-white border border-ink-200 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1.5 max-w-3xl">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-              <Radio className="w-3 h-3 text-emerald-400 animate-pulse" />
-              REAL MULTI-SERVICE &amp; MULTI-LLM INFERENCE MESH
-            </span>
-            <span className="text-xs font-mono text-zinc-400">
-              Ollama (:11434) · Microsoft Z3 · SQLite3 Ledger · Python 3.12 AST · 12 MCPs
-            </span>
-          </div>
-          <h2 className="text-xl font-semibold tracking-tight text-white">
-            Live Multi-Model AI Mesh &amp; Distributed Service Orchestrator
+          <h2 className="text-xl font-semibold tracking-tight text-ink-900">
+            Models and services on this server
           </h2>
-          <p className="text-xs text-zinc-400 leading-relaxed">
-            Zero simulated AI calls: directly orchestrates your local Ollama daemon (
-            <code className="text-amber-300">dolphin3:latest</code> 8B Q4_K_M,{' '}
-            <code className="text-indigo-300">qwen2.5-coder:0.5b</code>, and{' '}
-            <code className="text-emerald-300">all-minilm:latest</code> 384-d neural embeddings),
+          <p className="text-xs text-ink-600 leading-relaxed">
+            Calls the local Ollama daemon (
+            <code className="text-amber-800">dolphin3:latest</code> 8B Q4_K_M,{' '}
+            <code className="text-brand-700">qwen2.5-coder:0.5b</code>, and{' '}
+            <code className="text-emerald-800">all-minilm:latest</code> 384-d neural embeddings),
             the Microsoft Z3 SMT Solver, Python 3.12 AST subprocesses, and the on-disk SQLite3
             compliance ledger.
           </p>
@@ -131,10 +121,10 @@ export const LiveMultiLlmMeshStudio: React.FC<LiveMultiLlmMeshStudioProps> = ({
         <button
           type="button"
           onClick={fetchMeshStatus}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono font-medium bg-white/[0.05] hover:bg-white/[0.1] text-zinc-200 border border-white/[0.1] transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium bg-ink-100 hover:bg-ink-100 text-ink-900 border border-ink-200 transition-all cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isLoadingMesh ? 'animate-spin' : ''}`} />
-          Refresh 6-Service Heartbeat
+          Refresh
         </button>
       </div>
 
@@ -142,37 +132,34 @@ export const LiveMultiLlmMeshStudio: React.FC<LiveMultiLlmMeshStudioProps> = ({
       {meshData && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-mono font-semibold uppercase tracking-widest text-zinc-400 flex items-center gap-2">
-              <Server className="w-3.5 h-3.5 text-amber-400" />
-              1. Active Multi-Service Topology (6 Distinct Local &amp; Protocol Services)
+            <h3 className="text-xs font-semibold text-ink-600 flex items-center gap-2">
+              <Server className="w-3.5 h-3.5 text-amber-800" />
+              1. Services
             </h3>
-            <span className="text-[11px] font-mono text-emerald-400">
-              ● 6/6 Production Services Online
-            </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {meshData.services.map((svc: any) => (
               <div
                 key={svc.serviceId}
-                className="p-4 rounded-xl bg-[#0A0C12] border border-white/[0.07] hover:border-white/[0.15] transition-all flex flex-col justify-between space-y-3"
+                className="p-4 rounded-lg bg-white border border-ink-200 hover:border-ink-200 transition-all flex flex-col justify-between space-y-3"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-white/[0.05] text-zinc-300 border border-white/[0.06]">
+                    <span className="text-xs px-2 py-0.5 rounded bg-ink-100 text-ink-700 border border-ink-200">
                       {svc.category}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-400 font-medium">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10B981]" />
+                    <span className="inline-flex items-center gap-1.5 text-xs text-emerald-800 font-medium">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-700" />
                       {svc.status} · {svc.latencyMs}ms
                     </span>
                   </div>
-                  <div className="text-sm font-semibold text-white">{svc.name}</div>
-                  <div className="text-[11px] font-mono text-amber-300/90 truncate">
+                  <div className="text-sm font-semibold text-ink-900">{svc.name}</div>
+                  <div className="text-xs text-amber-800 truncate">
                     {svc.endpointOrPath}
                   </div>
                 </div>
-                <div className="pt-2.5 border-t border-white/[0.06] text-xs text-zinc-400 font-mono">
+                <div className="pt-2.5 border-t border-ink-200 text-xs text-ink-600">
                   {svc.telemetrySummary}
                 </div>
               </div>
@@ -185,13 +172,13 @@ export const LiveMultiLlmMeshStudio: React.FC<LiveMultiLlmMeshStudioProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left 5 cols: Installed Local Ollama Models + Persistent SQLite Ledger */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="p-5 rounded-2xl bg-[#0A0C12] border border-white/[0.08] space-y-3.5">
+          <div className="p-5 rounded-lg bg-white border border-ink-200 space-y-3.5">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-mono font-semibold uppercase tracking-widest text-zinc-300 flex items-center gap-2">
-                <Cpu className="w-4 h-4 text-amber-400" />
+              <h3 className="text-xs font-semibold text-ink-700 flex items-center gap-2">
+                <Cpu className="w-4 h-4 text-amber-800" />
                 2. Installed Local Ollama Models (`:11434`)
               </h3>
-              <span className="text-[11px] font-mono text-emerald-400">
+              <span className="text-xs text-emerald-800">
                 {meshData?.ollamaModels?.length || 3} Models Ready
               </span>
             </div>
@@ -200,18 +187,18 @@ export const LiveMultiLlmMeshStudio: React.FC<LiveMultiLlmMeshStudioProps> = ({
               {(meshData?.ollamaModels || []).map((m: any) => (
                 <div
                   key={m.name}
-                  className="p-3.5 rounded-xl bg-[#06070B] border border-white/[0.06] space-y-1.5"
+                  className="p-3.5 rounded-lg bg-ink-50 border border-ink-200 space-y-1.5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono font-bold text-white">{m.name}</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                    <span className="text-xs font-bold text-ink-900">{m.name}</span>
+                    <span className="px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-800 border border-amber-200">
                       {m.parameterSize} · {m.quantizationLevel} · {m.sizeFormatted}
                     </span>
                   </div>
-                  <div className="text-[10.5px] font-mono text-zinc-400">
+                  <div className="text-xs text-ink-600">
                     SHA-256 Digest: {m.digest}… · Family: {m.family}
                   </div>
-                  <p className="text-xs text-zinc-300">{m.roleInLexCompiler}</p>
+                  <p className="text-xs text-ink-700">{m.roleInLexCompiler}</p>
                 </div>
               ))}
             </div>
@@ -219,27 +206,27 @@ export const LiveMultiLlmMeshStudio: React.FC<LiveMultiLlmMeshStudioProps> = ({
 
           {/* Persistent SQLite3 Compliance & Vector Database Inspector */}
           {meshData?.sqliteStats && (
-            <div className="p-5 rounded-2xl bg-[#0A0C12] border border-white/[0.08] space-y-3">
+            <div className="p-5 rounded-lg bg-white border border-ink-200 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-mono font-semibold uppercase tracking-widest text-zinc-300 flex items-center gap-2">
-                  <Database className="w-4 h-4 text-emerald-400" />
+                <h3 className="text-xs font-semibold text-ink-700 flex items-center gap-2">
+                  <Database className="w-4 h-4 text-emerald-800" />
                   3. Persistent SQLite3 Audit Ledger (`data/lexcompiler_enterprise.db`)
                 </h3>
-                <span className="text-[11px] font-mono text-zinc-400">
+                <span className="text-xs text-ink-600">
                   {(meshData.sqliteStats.dbSizeBytes / 1024).toFixed(1)} KB on disk
                 </span>
               </div>
 
-              <div className="space-y-1.5 font-mono text-[11px]">
+              <div className="space-y-1.5 text-xs">
                 {(meshData.sqliteStats.recentAudits || []).map((row: any, i: number) => (
                   <div
                     key={i}
-                    className="p-2 rounded bg-[#06070B] border border-white/[0.05] flex items-center justify-between text-zinc-300"
+                    className="p-2 rounded bg-ink-50 border border-ink-200 flex items-center justify-between text-ink-700"
                   >
                     <span>
-                      {row.scanId} · <strong className="text-white">@{row.commitHash}</strong>
+                      {row.scanId} · <strong className="text-ink-900">@{row.commitHash}</strong>
                     </span>
-                    <span className={row.violated > 0 ? 'text-rose-400' : 'text-emerald-400'}>
+                    <span className={row.violated > 0 ? 'text-rose-700' : 'text-emerald-800'}>
                       SAT:{row.compliant} UNSAT:{row.violated} ({row.z3Ms}ms)
                     </span>
                   </div>
@@ -250,14 +237,14 @@ export const LiveMultiLlmMeshStudio: React.FC<LiveMultiLlmMeshStudioProps> = ({
         </div>
 
         {/* Right 7 cols: Real Multi-Model Pipeline Execution (all-minilm + qwen2.5-coder + dolphin3) */}
-        <div className="lg:col-span-7 p-5 rounded-2xl bg-[#0A0C12] border border-white/[0.08] space-y-4">
+        <div className="lg:col-span-7 p-5 rounded-lg bg-white border border-ink-200 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-400" />
+              <h3 className="text-sm font-semibold text-ink-900 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-amber-800" />
                 Live Multi-Model Co-Execution Pipeline (`all-minilm` + `qwen2.5-coder` + `dolphin3`)
               </h3>
-              <p className="text-xs text-zinc-400 font-mono mt-0.5">
+              <p className="text-xs text-ink-600 mt-0.5">
                 Executes 3 real neural/LLM passes on your local hardware and measures real token/sec
                 throughput
               </p>
@@ -267,7 +254,7 @@ export const LiveMultiLlmMeshStudio: React.FC<LiveMultiLlmMeshStudioProps> = ({
               <select
                 value={selectedLegalModel}
                 onChange={(e) => setSelectedLegalModel(e.target.value)}
-                className="rounded-lg bg-[#06070B] border border-white/[0.12] px-2.5 py-1.5 text-xs font-mono text-zinc-200"
+                className="rounded-lg bg-ink-50 border border-ink-200 px-2.5 py-1.5 text-xs text-ink-900"
               >
                 <option value="qwen2.5-coder:0.5b">Legal Pass: qwen2.5-coder:0.5b (Ultra-Fast)</option>
                 <option value="dolphin3:latest">Legal Pass: dolphin3:latest (Llama-3.1 8B)</option>
@@ -277,7 +264,7 @@ export const LiveMultiLlmMeshStudio: React.FC<LiveMultiLlmMeshStudioProps> = ({
                 type="button"
                 disabled={isRunningPipeline}
                 onClick={runLiveMultiModelPipeline}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-mono font-semibold bg-amber-500 hover:bg-amber-400 text-black transition-all cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-brand-700 hover:bg-brand-800 text-white transition-all cursor-pointer disabled:opacity-50"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 {isRunningPipeline ? 'Running 3 Models...' : 'Execute 3-Model Pipeline'}
@@ -287,25 +274,25 @@ export const LiveMultiLlmMeshStudio: React.FC<LiveMultiLlmMeshStudioProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[10.5px] font-mono uppercase text-zinc-400 mb-1">
+              <label className="block text-xs text-ink-600 mb-1">
                 Statutory Clause Input:
               </label>
               <textarea
                 value={clauseInput}
                 onChange={(e) => setClauseInput(e.target.value)}
                 rows={3}
-                className="w-full rounded-lg bg-[#06070B] border border-white/[0.1] p-2.5 text-xs font-legal text-zinc-100"
+                className="w-full rounded-lg bg-ink-50 border border-ink-200 p-2.5 text-xs font-legal text-ink-900"
               />
             </div>
             <div>
-              <label className="block text-[10.5px] font-mono uppercase text-zinc-400 mb-1">
+              <label className="block text-xs text-ink-600 mb-1">
                 Target Polyglot Code Snippet:
               </label>
               <textarea
                 value={codeInput}
                 onChange={(e) => setCodeInput(e.target.value)}
                 rows={3}
-                className="w-full rounded-lg bg-[#06070B] border border-white/[0.1] p-2.5 text-xs font-mono text-zinc-100"
+                className="w-full rounded-lg bg-ink-50 border border-ink-200 p-2.5 text-xs text-ink-900"
               />
             </div>
           </div>
@@ -313,80 +300,80 @@ export const LiveMultiLlmMeshStudio: React.FC<LiveMultiLlmMeshStudioProps> = ({
           {pipelineResult && (
             <div className="space-y-3 pt-1">
               {/* Pass 1: Real 384-d Neural Embeddings */}
-              <div className="p-3.5 rounded-xl bg-[#06070B] border border-white/[0.07] space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                  <span className="text-emerald-400 font-semibold">
+              <div className="p-3.5 rounded-lg bg-ink-50 border border-ink-200 space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-emerald-800 font-semibold">
                     Pass 1 · Neural Vector Service: {pipelineResult.neuralEmbedding.model}
                   </span>
-                  <span className="text-zinc-400">
+                  <span className="text-ink-600">
                     Dim: {pipelineResult.neuralEmbedding.dimensions} · Cosine Similarity:{' '}
-                    <strong className="text-white">
+                    <strong className="text-ink-900">
                       {pipelineResult.neuralEmbedding.cosineSimilarity}
                     </strong>{' '}
                     ({pipelineResult.neuralEmbedding.latencyMs} ms)
                   </span>
                 </div>
-                <div className="text-[10.5px] font-mono text-zinc-400 truncate">
+                <div className="text-xs text-ink-600 truncate">
                   Law 384-d Vector: [
                   {pipelineResult.neuralEmbedding.lawVectorPreview.join(', ')}, …]
                 </div>
-                <div className="text-[10.5px] font-mono text-zinc-400 truncate">
+                <div className="text-xs text-ink-600 truncate">
                   AST 384-d Vector: [
                   {pipelineResult.neuralEmbedding.codeVectorPreview.join(', ')}, …]
                 </div>
               </div>
 
               {/* Pass 2: Real Code Specialist LLM (qwen2.5-coder:0.5b) */}
-              <div className="p-3.5 rounded-xl bg-[#06070B] border border-white/[0.07] space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                  <span className="text-indigo-300 font-semibold">
+              <div className="p-3.5 rounded-lg bg-ink-50 border border-ink-200 space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-brand-700 font-semibold">
                     Pass 2 · Code AST LLM: {pipelineResult.codeSpecialistLlm.model} (
                     {pipelineResult.codeSpecialistLlm.provider})
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 text-[10.5px]">
+                  <span className="px-2 py-0.5 rounded bg-brand-50 text-brand-700 text-xs">
                     {pipelineResult.codeSpecialistLlm.tokensPerSecond} tok/s ·{' '}
                     {pipelineResult.codeSpecialistLlm.completionTokens} tokens (
                     {pipelineResult.codeSpecialistLlm.totalDurationMs} ms)
                   </span>
                 </div>
-                <p className="text-xs text-zinc-200 leading-relaxed font-mono">
+                <p className="text-xs text-ink-900 leading-relaxed">
                   {pipelineResult.codeSpecialistLlm.responseText}
                 </p>
               </div>
 
               {/* Pass 3: Real General Counsel Legal LLM */}
-              <div className="p-3.5 rounded-xl bg-[#06070B] border border-white/[0.07] space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                  <span className="text-amber-300 font-semibold">
+              <div className="p-3.5 rounded-lg bg-ink-50 border border-ink-200 space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-amber-800 font-semibold">
                     Pass 3 · General Counsel LLM: {pipelineResult.generalCounselLlm.model} (
                     {pipelineResult.generalCounselLlm.provider})
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10.5px]">
+                  <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-xs">
                     {pipelineResult.generalCounselLlm.tokensPerSecond} tok/s ·{' '}
                     {pipelineResult.generalCounselLlm.completionTokens} tokens (
                     {pipelineResult.generalCounselLlm.totalDurationMs} ms)
                   </span>
                 </div>
-                <p className="text-xs text-zinc-200 leading-relaxed font-legal">
+                <p className="text-xs text-ink-900 leading-relaxed font-legal">
                   {pipelineResult.generalCounselLlm.responseText}
                 </p>
               </div>
 
               {/* Pass 4: Local reasoning model as an advisory critic (Z3 decides) */}
               {pipelineResult.reasoningCriticLlm && (
-                <div className="p-3.5 rounded-xl bg-[#06070B] border border-white/[0.07] space-y-1.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                    <span className="text-sky-300 font-semibold">
+                <div className="p-3.5 rounded-lg bg-ink-50 border border-ink-200 space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="text-sky-800 font-semibold">
                       Pass 4 · Reasoning critic (advisory; Z3 decides): {pipelineResult.reasoningCriticLlm.model} (
                       {pipelineResult.reasoningCriticLlm.provider})
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10.5px]">
+                    <span className="px-2 py-0.5 rounded bg-sky-50 text-sky-800 text-xs">
                       {pipelineResult.reasoningCriticLlm.tokensPerSecond} tok/s ·{' '}
                       {pipelineResult.reasoningCriticLlm.completionTokens} tokens (
                       {pipelineResult.reasoningCriticLlm.totalDurationMs} ms)
                     </span>
                   </div>
-                  <p className="text-xs text-zinc-200 leading-relaxed whitespace-pre-wrap">
+                  <p className="text-xs text-ink-900 leading-relaxed whitespace-pre-wrap">
                     {pipelineResult.reasoningCriticLlm.responseText}
                   </p>
                 </div>
@@ -397,11 +384,11 @@ export const LiveMultiLlmMeshStudio: React.FC<LiveMultiLlmMeshStudioProps> = ({
       </div>
 
       {/* SECTION 3: Direct Multi-LLM Playground (Switch Between dolphin3:8b, qwen2.5-coder, or Cloud API Key) */}
-      <div className="p-5 rounded-2xl bg-[#0A0C12] border border-white/[0.08] space-y-3.5">
+      <div className="p-5 rounded-lg bg-white border border-ink-200 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-xs font-mono font-semibold uppercase tracking-widest text-zinc-300 flex items-center gap-2">
-              <Terminal className="w-4 h-4 text-emerald-400" />
+            <h3 className="text-xs font-semibold text-ink-700 flex items-center gap-2">
+              <Terminal className="w-4 h-4 text-emerald-800" />
               4. Direct Multi-LLM Interactive Console (Local Ollama + Optional Cloud Frontier Key)
             </h3>
           </div>
@@ -409,7 +396,7 @@ export const LiveMultiLlmMeshStudio: React.FC<LiveMultiLlmMeshStudioProps> = ({
             <select
               value={playgroundModel}
               onChange={(e) => setPlaygroundModel(e.target.value)}
-              className="rounded-lg bg-[#06070B] border border-white/[0.12] px-2.5 py-1.5 text-xs font-mono text-zinc-200"
+              className="rounded-lg bg-ink-50 border border-ink-200 px-2.5 py-1.5 text-xs text-ink-900"
             >
               <option value="qwen2.5-coder:0.5b">Local Ollama: qwen2.5-coder:0.5b (397 MB)</option>
               <option value="dolphin3:latest">Local Ollama: dolphin3:latest (Llama-3.1 8B · 4.9 GB)</option>
@@ -419,7 +406,7 @@ export const LiveMultiLlmMeshStudio: React.FC<LiveMultiLlmMeshStudioProps> = ({
               type="button"
               disabled={isGeneratingSingle}
               onClick={runSingleModelPlayground}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white text-black hover:bg-zinc-200 transition-all cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-white text-ink-900 hover:bg-ink-100 transition-all cursor-pointer disabled:opacity-50"
             >
               <Zap className="w-3.5 h-3.5 fill-current" />
               {isGeneratingSingle ? 'Generating Live Tokens...' : 'Generate Live Response'}
@@ -431,12 +418,12 @@ export const LiveMultiLlmMeshStudio: React.FC<LiveMultiLlmMeshStudioProps> = ({
           type="text"
           value={playgroundPrompt}
           onChange={(e) => setPlaygroundPrompt(e.target.value)}
-          className="w-full rounded-lg bg-[#06070B] border border-white/[0.1] px-3.5 py-2 text-xs font-mono text-zinc-100"
+          className="w-full rounded-lg bg-ink-50 border border-ink-200 px-3.5 py-2 text-xs text-ink-900"
         />
 
         {playgroundResult && (
-          <div className="p-3.5 rounded-xl bg-[#06070B] border border-emerald-500/30 space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-mono text-emerald-400">
+          <div className="p-3.5 rounded-lg bg-ink-50 border border-emerald-200 space-y-1.5">
+            <div className="flex items-center justify-between text-xs text-emerald-800">
               <span>
                 ✓ Model: {playgroundResult.model} ({playgroundResult.provider})
               </span>
@@ -445,7 +432,7 @@ export const LiveMultiLlmMeshStudio: React.FC<LiveMultiLlmMeshStudioProps> = ({
                 output tokens · {playgroundResult.totalDurationMs} ms
               </span>
             </div>
-            <p className="text-xs text-zinc-100 font-mono leading-relaxed">
+            <p className="text-xs text-ink-900 leading-relaxed">
               {playgroundResult.responseText}
             </p>
           </div>

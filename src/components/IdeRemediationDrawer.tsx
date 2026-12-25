@@ -104,37 +104,37 @@ export const IdeRemediationDrawer: React.FC<IdeRemediationDrawerProps> = ({
   };
   const tabs = useRovingTabs('ide-drawer', TABS, activeTab, selectTab);
   const tabClass = (tab: DrawerTab, activeColour: 'indigo' | 'emerald') =>
-    `inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-mono font-medium transition-colors ${
+    `inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 rounded-md text-sm font-medium transition-colors ${
       activeTab === tab
         ? activeColour === 'emerald'
-          ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-500/40'
-          : 'bg-indigo-500/20 text-indigo-200 border border-indigo-500/40'
-        : 'text-slate-400 hover:text-slate-200'
+          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+          : 'bg-brand-50 text-brand-700 border border-brand-200'
+        : 'text-ink-600 hover:text-ink-900'
     }`;
 
   return (
-    <section aria-label="Remediation workbench" className="flex-1 flex flex-col min-h-0 bg-[#080C14]">
+    <section aria-label="Remediation workbench" className="flex-1 flex flex-col min-h-0 bg-ink-50">
       {/* IDE Drawer Top Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#0D131F] border-b border-slate-800/90">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-white border-b border-ink-200">
         <div className="flex items-center gap-2.5 min-w-0">
           {isNodeViolated ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
-              <AlertOctagon className="w-3.5 h-3.5 text-rose-400" aria-hidden="true" />
-              CRIMSON NODE · UNSAT
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+              <AlertOctagon className="w-3.5 h-3.5 text-rose-700" aria-hidden="true" />
+              Breaks a rule
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-              VERIFIED NODE · SAT
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-800" aria-hidden="true" />
+              Keeps the rules
             </span>
           )}
 
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold text-slate-100 truncate">
+              <span className="text-xs font-mono font-bold text-ink-900 truncate">
                 {selectedNode.filePath}:{selectedNode.line}–{selectedNode.endLine}
               </span>
-              <span className="text-[11px] font-mono text-indigo-300 hidden md:inline">({selectedNode.astSummary})</span>
+              <span className="text-xs text-brand-700 hidden md:inline">({selectedNode.astSummary})</span>
             </div>
           </div>
         </div>
@@ -147,10 +147,10 @@ export const IdeRemediationDrawer: React.FC<IdeRemediationDrawerProps> = ({
               disabled={isApplyingPatch || prBlocked}
               title={prBlocked ? 'Blocked: the post-patch Z3 check did not pass' : undefined}
               onClick={() => onApplyNodePatch(selectedNode.id)}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-[0_0_15px_rgba(16,185,129,0.35)] transition-all cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-all cursor-pointer disabled:opacity-50"
             >
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              {isApplyingPatch ? 'Applying & Proving...' : `Apply AST Patch to ${selectedNode.filePath.split('/').pop()} →`}
+              {isApplyingPatch ? 'Applying & Proving...' : `Fix ${selectedNode.filePath.split('/').pop()}`}
             </button>
           )}
 
@@ -160,7 +160,7 @@ export const IdeRemediationDrawer: React.FC<IdeRemediationDrawerProps> = ({
               disabled={isApplyingPatch || prBlocked}
               title={prBlocked ? 'Blocked: the post-patch Z3 check did not pass' : undefined}
               onClick={onApplyFullPR}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-all cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-brand-700 hover:bg-brand-800 text-white transition-all cursor-pointer disabled:opacity-50"
             >
               <GitPullRequest className="w-3.5 h-3.5" aria-hidden="true" />
               Merge {prLabel(remediationPR)} ({remediationPR.filePatches.length} files)
@@ -172,14 +172,14 @@ export const IdeRemediationDrawer: React.FC<IdeRemediationDrawerProps> = ({
               type="button"
               disabled={isApplyingPatch || prBlocked}
               onClick={openGithubPr}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono font-semibold bg-slate-700 hover:bg-slate-600 text-white transition-all cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold border border-ink-300 bg-white font-semibold text-ink-900 hover:border-ink-400 hover:bg-ink-50 transition-all cursor-pointer disabled:opacity-50"
             >
               <GitPullRequest className="w-3.5 h-3.5" aria-hidden="true" />
               Open GitHub PR
             </button>
           )}
           {githubMessage && (
-            <span role="status" className="text-[11px] font-mono text-slate-300 max-w-xs truncate" title={githubMessage}>
+            <span role="status" className="text-xs text-ink-700 max-w-xs truncate" title={githubMessage}>
               {githubMessage}
             </span>
           )}
@@ -187,32 +187,32 @@ export const IdeRemediationDrawer: React.FC<IdeRemediationDrawerProps> = ({
       </div>
 
       {/* IDE View Mode Tabs */}
-      <div className="flex items-center justify-between px-4 py-1.5 bg-[#0A0F19] border-b border-slate-800/80">
+      <div className="flex items-center justify-between px-4 py-1.5 bg-white border-b border-ink-200">
         <div className="flex items-center gap-1" aria-label="Remediation views" {...tabs.tabListProps}>
           <button {...tabs.tabProps('DIFF_VIEW')} className={tabClass('DIFF_VIEW', 'indigo')}>
             <FileDiff className="w-3.5 h-3.5" aria-hidden="true" />
-            Auto-Remediation Diff
+            Fix
           </button>
           <button {...tabs.tabProps('LIVE_RUNTIME')} className={tabClass('LIVE_RUNTIME', 'emerald')}>
-            <Terminal className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-            Live Sandbox Runtime & Git Proof
+            <Terminal className="w-3.5 h-3.5 text-emerald-800" aria-hidden="true" />
+            Sandbox run
           </button>
           <button {...tabs.tabProps('LIVE_EDITOR')} className={tabClass('LIVE_EDITOR', 'indigo')}>
             <Code className="w-3.5 h-3.5" aria-hidden="true" />
-            Live Repo Source Editor ({selectedFile?.astNodeCount || 42} AST nodes)
+            Source editor
           </button>
           <button {...tabs.tabProps('PROOF_WITNESS')} className={tabClass('PROOF_WITNESS', 'indigo')}>
             <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-            Z3 Witness & Provenance Hash
+            Z3 proof
           </button>
           <button {...tabs.tabProps('FULL_PR')} className={tabClass('FULL_PR', 'indigo')}>
             <GitPullRequest className="w-3.5 h-3.5" aria-hidden="true" />
-            {remediationPR ? prLabel(remediationPR) : 'Remediation'} Bundle
+            All fixes
           </button>
         </div>
 
-        <div className="text-[10px] font-mono text-slate-400 hidden sm:block">
-          Merkle Root: <span className="text-indigo-300">{merkleAuditRoot.slice(0, 16)}…</span>
+        <div className="text-xs text-ink-600 hidden sm:block">
+          Merkle Root: <span className="text-brand-700">{merkleAuditRoot.slice(0, 16)}…</span>
         </div>
       </div>
 

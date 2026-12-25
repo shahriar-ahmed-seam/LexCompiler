@@ -34,10 +34,10 @@ interface CrewRun extends CrewRunSummary {
 }
 
 const GATE: Record<Gate, { text: string; className: string }> = {
-  NOTHING_TO_FIX: { text: 'Nothing to fix', className: 'bg-emerald-950 text-emerald-200' },
-  PATCH_VERIFIED: { text: 'Patch proven by Z3', className: 'bg-emerald-950 text-emerald-200' },
-  PATCH_BLOCKED: { text: 'Patch not proven', className: 'bg-amber-950 text-amber-200' },
-  INCOMPLETE: { text: 'A step failed', className: 'bg-rose-950 text-rose-200' },
+  NOTHING_TO_FIX: { text: 'Nothing to fix', className: 'bg-emerald-50 text-emerald-800' },
+  PATCH_VERIFIED: { text: 'Patch proven by Z3', className: 'bg-emerald-50 text-emerald-800' },
+  PATCH_BLOCKED: { text: 'Patch not proven', className: 'bg-amber-50 text-amber-800' },
+  INCOMPLETE: { text: 'A step failed', className: 'bg-rose-50 text-rose-700' },
 };
 
 async function api<T>(url: string, body?: unknown): Promise<T> {
@@ -58,34 +58,34 @@ function RunDetails({ run }: { run: CrewRun }) {
     <div className="space-y-1">
       <ol className="space-y-1 text-xs">
         {run.steps.map((s) => (
-          <li key={s.stepNumber} aria-label={`Step ${s.stepNumber}: ${s.agentName}`} className={s.status === 'SKIPPED' ? 'text-zinc-400' : s.status === 'FAILED' ? 'text-rose-300' : 'text-zinc-300'}>
+          <li key={s.stepNumber} aria-label={`Step ${s.stepNumber}: ${s.agentName}`} className={s.status === 'SKIPPED' ? 'text-ink-600' : s.status === 'FAILED' ? 'text-rose-700' : 'text-ink-700'}>
             <span className="font-semibold">
               {s.stepNumber}. {s.agentName}
             </span>{' '}
-            <span className="text-zinc-400">({s.pythonAdapter})</span>: {s.summary}
+            <span className="text-ink-600">({s.pythonAdapter})</span>: {s.summary}
             {s.error && <span> {s.error}</span>}
           </li>
         ))}
       </ol>
       {pr && (
-        <p className="text-xs text-emerald-200">
+        <p className="text-xs text-emerald-800">
           {pr.created ? 'Opened' : 'Already open for this commit:'}{' '}
           <a className="underline" href={pr.url} target="_blank" rel="noreferrer">
             pull request #{pr.prNumber}
           </a>
         </p>
       )}
-      {prError && <p className="text-xs text-amber-200">No pull request: {prError}</p>}
+      {prError && <p className="text-xs text-amber-800">No pull request: {prError}</p>}
       {modelFixes.length > 0 && (
         <div aria-label="Fix agent suggestions" role="region" className="space-y-1">
-          <p className="text-xs text-zinc-300">Fix agent: model-written fixes that parse and that Z3 confirms. Review them; nothing was committed.</p>
+          <p className="text-sm text-ink-700">Fix agent: model-written fixes that parse and that Z3 confirms. Review them; nothing was committed.</p>
           {modelFixes.map((f) => (
             <details key={`${f.path}:${f.startLine}`} className="text-xs">
-              <summary className="cursor-pointer text-sky-300">
+              <summary className="cursor-pointer text-sky-800">
                 {f.ruleKey} at {f.path}:{f.startLine}
                 {f.endLine > f.startLine ? `–${f.endLine}` : ''}
               </summary>
-              <pre className="whitespace-pre-wrap font-mono text-zinc-300 bg-[#0B101B] rounded p-2">{f.body}</pre>
+              <pre className="whitespace-pre-wrap font-mono text-ink-700 bg-white rounded p-2">{f.body}</pre>
             </details>
           ))}
         </div>
@@ -139,21 +139,21 @@ export function AgentCrewPanel({ base, canRun }: { base: string; canRun: boolean
 
   return (
     <section aria-labelledby="crew-heading" className="space-y-3">
-      <h2 id="crew-heading" className="text-sm font-semibold text-zinc-300 uppercase tracking-wide">
+      <h2 id="crew-heading" className="text-lg font-semibold text-ink-900">
         Agent crew
       </h2>
-      <p className="text-xs text-zinc-400">
+      <p className="text-sm text-ink-600">
         Six agents check a repository in a chain: the regulation feed picks the rules a new item touches, they are compiled, found in the code, grounded with retrieval, proven
         with Z3, and patched. What one agent passes to the next comes from its tools, never from a model, and a patch must be proven before it becomes a pull request.
       </p>
       {error && (
-        <p role="alert" className="rounded px-3 py-2 text-sm bg-rose-950 text-rose-200">
+        <p role="alert" className="rounded px-3 py-2 text-sm bg-rose-50 text-rose-700">
           {error}
         </p>
       )}
 
       {canRun && (
-        <label className="flex items-center gap-1 text-xs text-zinc-300">
+        <label className="flex items-center gap-1 text-sm text-ink-700">
           <input type="checkbox" checked={allRules} onChange={(e) => setAllRules(e.target.checked)} />
           Check every rule in effect, not only those today&apos;s feed touches
         </label>
@@ -163,11 +163,11 @@ export function AgentCrewPanel({ base, canRun }: { base: string; canRun: boolean
           {repos.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-2 text-sm">
               <span>{r.fullName}</span>
-              <button type="button" disabled={busy !== null} onClick={() => void runCrew(r)} className="rounded bg-sky-700 hover:bg-sky-800 text-white px-2 py-0.5 text-xs disabled:opacity-50">
+              <button type="button" disabled={busy !== null} onClick={() => void runCrew(r)} className="rounded-md bg-brand-700 font-semibold hover:bg-brand-800 text-white px-3 py-1.5 text-sm disabled:opacity-50">
                 {busy === r.id ? `Running the agents on ${r.fullName}…` : `Run the agents on ${r.fullName}`}
               </button>
               {r.source === 'github' && (
-                <label className="flex items-center gap-1 text-xs text-zinc-300">
+                <label className="flex items-center gap-1 text-sm text-ink-700">
                   <input type="checkbox" checked={Boolean(withPr[r.id])} onChange={(e) => setWithPr((w) => ({ ...w, [r.id]: e.target.checked }))} />
                   Open a fix pull request if Z3 proves the patch
                 </label>
@@ -181,19 +181,19 @@ export function AgentCrewPanel({ base, canRun }: { base: string; canRun: boolean
         <h3 id="crew-runs-heading" className="text-sm font-semibold">
           Recent runs
         </h3>
-        {runs.length === 0 && <p className="text-sm text-zinc-400">No runs yet.</p>}
+        {runs.length === 0 && <p className="text-sm text-ink-600">No runs yet.</p>}
         <ul className="space-y-2">
           {runs.map((run) => {
             const label = `${run.target?.repoFullName ?? 'Sample repository'} at ${commit(run.target?.commitSha)}`;
             return (
-              <li key={run.id} aria-label={`Crew run on ${label}`} className="rounded border border-zinc-800 p-2 text-sm space-y-1">
+              <li key={run.id} aria-label={`Crew run on ${label}`} className="rounded-lg border border-ink-200 bg-white p-4 text-sm space-y-1">
                 <p className="flex flex-wrap items-center gap-2">
                   <span>{label}</span>
-                  <span className="text-xs text-zinc-400">
+                  <span className="text-sm text-ink-600">
                     {when(run.startedAt)} · {(run.latencyMs / 1000).toFixed(1)} s
                   </span>
                   <span className={`rounded px-1.5 py-0.5 text-xs ${GATE[run.gate].className}`}>{GATE[run.gate].text}</span>
-                  <button type="button" onClick={() => void toggle(run.id)} aria-expanded={Boolean(open[run.id])} className="text-xs text-sky-300 underline">
+                  <button type="button" onClick={() => void toggle(run.id)} aria-expanded={Boolean(open[run.id])} className="text-xs text-sky-800 underline">
                     {open[run.id] ? `Hide the steps of the run on ${label}` : `Show the steps of the run on ${label}`}
                   </button>
                 </p>

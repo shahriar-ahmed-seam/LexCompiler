@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, ExternalLink, FileCheck2, Link2, ShieldCheck, ShieldX } from 'lucide-react';
+import { Download, ExternalLink, Link2, ShieldCheck, ShieldX } from 'lucide-react';
 import { api, formatDate, timeAgo, useApi } from '../api';
 import { useSession } from '../ProductApp';
 import { Badge, Button, Card, CodeBlock, CopyButton, EmptyState, ErrorNote, Field, Input, Modal, Mono, Notice, PageHeader, Select, Spinner, Table, Td, Th, useToast } from '../ui';
@@ -33,32 +33,32 @@ export function VerifyPanel({ records, keys, server }: { records: Array<{ header
   };
   const ok = result ? result.ok : server?.ok;
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      <div className={ok === false ? 'rounded-full bg-rose-100 p-2.5 text-rose-700' : 'rounded-full bg-emerald-100 p-2.5 text-emerald-700'}>{ok === false ? <ShieldX className="size-5" /> : <ShieldCheck className="size-5" />}</div>
+    <div className="flex flex-wrap items-center gap-5">
+      <span className={ok === false ? 'text-rose-700' : 'text-emerald-700'}>{ok === false ? <ShieldX className="size-9" strokeWidth={1.5} /> : <ShieldCheck className="size-9" strokeWidth={1.5} />}</span>
       <div className="min-w-0 flex-1">
         {result ? (
           result.ok ? (
             <>
-              <div className="font-medium text-zinc-900">Verified in your browser: {result.count} signatures, unbroken chain</div>
-              <div className="text-sm text-zinc-500">Signatures ({keys[0]?.algorithm === 'ECDSA_P256_SHA256' ? 'ECDSA P-256' : 'Ed25519'}) and SHA-256 links checked with Web Crypto in {result.ms} ms, by code running on your side.</div>
+              <div className="text-lg font-semibold text-ink-900">Verified in your browser: {result.count} signatures, unbroken chain</div>
+              <div className="text-sm text-ink-600">Signatures ({keys[0]?.algorithm === 'ECDSA_P256_SHA256' ? 'ECDSA P-256' : 'Ed25519'}) and SHA-256 links checked with Web Crypto in {result.ms} ms, by code running on your side.</div>
             </>
           ) : (
             <>
-              <div className="font-medium text-rose-700">{result.supported ? `${result.problems.length} problem(s) found` : 'Not supported in this browser'}</div>
+              <div className="text-lg font-semibold text-rose-700">{result.supported ? `${result.problems.length} problem(s) found` : 'Not supported in this browser'}</div>
               <div className="text-sm text-rose-700">{result.problems.slice(0, 3).join(' · ')}</div>
             </>
           )
         ) : server ? (
           <>
-            <div className="font-medium text-zinc-900">{server.ok ? `${server.count} records · signatures valid · chain unbroken` : `${server.problems.length} problem(s) in the log`}</div>
-            <div className="text-sm text-zinc-500">Checked by the server. Check it yourself with the public key:</div>
+            <div className="text-lg font-semibold text-ink-900">{server.ok ? `${server.count} records, every signature valid, unbroken chain` : `${server.problems.length} problem(s) in the log`}</div>
+            <div className="text-sm text-ink-600">Checked by the server. You can also check it yourself, on your own computer.</div>
           </>
         ) : (
-          <div className="font-medium text-zinc-900">{records.length} signed records</div>
+          <div className="text-lg font-semibold text-ink-900">{records.length} signed records</div>
         )}
-        {keys[0] && <Mono className="text-xs text-zinc-500">{keys[0].keyId}</Mono>}
+        {keys[0] && <div className="text-sm text-ink-600">Public key <Mono>{keys[0].keyId}</Mono></div>}
       </div>
-      <Button variant="primary" loading={busy} onClick={run} icon={<ShieldCheck className="size-4" />}>
+      <Button variant="primary" loading={busy} onClick={run}>
         Verify in this browser
       </Button>
     </div>
@@ -127,7 +127,7 @@ export function EvidencePage() {
       {!log.data ? (
         <Spinner />
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-8">
           <Card>
             <VerifyPanel records={log.data.entries} keys={log.data.keys} server={check.data} />
           </Card>
@@ -137,18 +137,18 @@ export function EvidencePage() {
               title="Share with an auditor or customer"
               description="A read-only link to the records of a period. No account needed; every view is logged, and you can revoke it."
               actions={
-                <Button variant="primary" icon={<Link2 className="size-4" />} onClick={() => setCreating(true)}>
+                <Button variant="primary" onClick={() => setCreating(true)}>
                   Create share link
                 </Button>
               }
               padded={false}
             >
               {created?.url && (
-                <div className="border-b border-zinc-100 p-5">
+                <div className="border-b border-ink-200 px-6 pb-5">
                   <Notice tone="green" icon={<Link2 className="size-4" />}>
                     <div className="font-medium">Share link for “{created.label}”. Copy it now: only a hash of it is stored.</div>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <Mono className="break-all rounded bg-white px-2 py-1 text-zinc-800 ring-1 ring-emerald-200">{created.url}</Mono>
+                      <Mono className="break-all rounded bg-white px-2 py-1 text-ink-800 ring-1 ring-emerald-200">{created.url}</Mono>
                       <CopyButton text={created.url} />
                       <a href={created.url} target="_blank" rel="noreferrer">
                         <Button size="sm" icon={<ExternalLink className="size-3.5" />}>Open</Button>
@@ -164,13 +164,13 @@ export function EvidencePage() {
                   {shares.data.map((s) => (
                     <tr key={s.id}>
                       <Td>
-                        <div className="font-medium text-zinc-900">{s.label}</div>
-                        <div className="text-xs text-zinc-500">by {s.createdByName ?? '—'} · {timeAgo(s.createdAt)}</div>
+                        <div className="text-lg font-semibold text-ink-900">{s.label}</div>
+                        <div className="text-ink-600">by {s.createdByName ?? 'Legal'}, {timeAgo(s.createdAt)}</div>
                       </Td>
-                      <Td className="text-zinc-600">
+                      <Td className="text-ink-600">
                         {formatDate(s.periodFrom)} – {formatDate(s.periodTo)}
                       </Td>
-                      <Td>{s.views}{s.lastViewedAt && <div className="text-xs text-zinc-500">last {timeAgo(s.lastViewedAt)}</div>}</Td>
+                      <Td>{s.views}{s.lastViewedAt && <div className="text-xs text-ink-500">last {timeAgo(s.lastViewedAt)}</div>}</Td>
                       <Td>{s.status === 'active' ? formatDate(s.expiresAt) : <Badge tone="gray">{s.status}</Badge>}</Td>
                       <Td className="text-right">{s.status === 'active' && <Button size="sm" variant="danger" onClick={() => revoke(s)}>Revoke</Button>}</Td>
                     </tr>
@@ -182,32 +182,32 @@ export function EvidencePage() {
 
           <Card title={`Records (${log.data.count})`} description="Newest first. Open a record to see exactly what was signed." padded={false}>
             {log.data.entries.length === 0 ? (
-              <EmptyState icon={<FileCheck2 className="size-5" />} title="No records yet" description="Approving a rule, a check finishing, or an exception decision each adds a signed record." />
+              <EmptyState title="No records yet" description="Approving a rule, a check finishing, or an exception decision each adds a signed record." />
             ) : (
               <Table head={<><Th>#</Th><Th>Type</Th><Th>What happened</Th><Th>When</Th><Th>Header hash</Th></>}>
                 {log.data.entries.map((e) => (
                   <React.Fragment key={e.seq}>
-                    <tr className="cursor-pointer hover:bg-zinc-50" onClick={() => setOpen(open === e.seq ? null : e.seq)}>
-                      <Td className="font-mono text-xs text-zinc-500">{e.seq}</Td>
+                    <tr className="cursor-pointer hover:bg-ink-50" onClick={() => setOpen(open === e.seq ? null : e.seq)}>
+                      <Td className="tabular-nums text-ink-600">{e.seq}</Td>
                       <Td>
-                        <Badge tone={TYPE_TONE[e.header.type] ?? 'gray'}>{e.header.type}</Badge>
+                        <Badge tone={TYPE_TONE[e.header.type] ?? 'gray'} >{(e.header.type[0].toUpperCase() + e.header.type.slice(1)).replace('.', ' ')}</Badge>
                       </Td>
-                      <Td className="text-zinc-800">{e.text}</Td>
-                      <Td className="whitespace-nowrap text-xs text-zinc-500" >
+                      <Td className="text-ink-800">{e.text}</Td>
+                      <Td className="whitespace-nowrap text-ink-600" >
                         <span title={new Date(e.header.at).toLocaleString()}>{timeAgo(e.header.at)}</span>
                       </Td>
                       <Td>
-                        <Mono className="text-xs text-zinc-500">{e.headerSha256.slice(0, 12)}…</Mono>
+                        <Mono className="text-ink-600">{e.headerSha256.slice(0, 12)}</Mono>
                       </Td>
                     </tr>
                     {open === e.seq && (
                       <tr>
-                        <td colSpan={5} className="bg-zinc-50 px-4 py-4">
+                        <td colSpan={5} className="bg-ink-50 px-4 py-4">
                           <div className="grid gap-3 lg:grid-cols-2">
                             <CodeBlock label="Signed header" code={JSON.stringify(e.header, null, 2)} />
                             <CodeBlock label="Body (its SHA-256 is in the header)" code={JSON.stringify(e.body, null, 2)} />
                           </div>
-                          <div className="mt-3 break-all font-mono text-xs text-zinc-500">signature (Ed25519, base64): {e.signature}</div>
+                          <div className="mt-3 break-all font-mono text-xs text-ink-500">signature (Ed25519, base64): {e.signature}</div>
                         </td>
                       </tr>
                     )}
@@ -245,12 +245,12 @@ export function EvidencePage() {
         </div>
         {inEffect.length > 0 && (
           <fieldset>
-            <legend className="mb-1.5 text-sm font-medium text-zinc-800">Rules included</legend>
-            <div className="space-y-1.5 rounded-lg border border-zinc-200 p-3">
+            <legend className="mb-1.5 text-sm font-medium text-ink-800">Rules included</legend>
+            <div className="space-y-1.5 rounded-lg border border-ink-200 p-3">
               {inEffect.map((r) => {
                 const on = picked === null || picked.includes(r.id);
                 return (
-                  <label key={r.id} className="flex cursor-pointer items-center gap-2 text-sm text-zinc-700">
+                  <label key={r.id} className="flex cursor-pointer items-center gap-2 text-sm text-ink-700">
                     <input
                       type="checkbox"
                       checked={on}
@@ -259,7 +259,7 @@ export function EvidencePage() {
                         setPicked(on ? base.filter((id) => id !== r.id) : [...base, r.id]);
                       }}
                     />
-                    <span className="font-mono text-xs text-zinc-500">{r.key}</span> {r.title}
+                    <span className="font-mono text-xs text-ink-500">{r.key}</span> {r.title}
                   </label>
                 );
               })}
